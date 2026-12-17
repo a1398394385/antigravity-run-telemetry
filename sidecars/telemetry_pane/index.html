@@ -335,6 +335,20 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .grid-3 .kpi-value.kpi-pair {
+      font-size: clamp(10px, 14cqi, 15.5px);
+    }
+    .kpi-sep {
+      color: var(--rt-muted);
+      font-weight: 500;
+      margin: 0 2px;
+    }
+    .kpi-miss {
+      color: #dc2626;
+    }
+    :root[data-theme="dark"] .kpi-miss {
+      color: #fca5a5;
+    }
     .grid-3 .kpi-unit {
       font-size: clamp(8.5px, 10.5cqi, 11px);
       margin-left: 2px;
@@ -1080,6 +1094,8 @@
         avgTtft: '平均 TTFT',
         effectiveSpeed: '有效输出速率',
         requestCount: '请求数',
+        requestMissCount: '请求 / 丢失',
+        requestMissTip: '总请求数 / 缓存丢失次数',
         reqUnit: '次',
         sessionCount: '会话数',
         sessUnit: '个',
@@ -1152,6 +1168,8 @@
         avgTtft: 'Avg TTFT',
         effectiveSpeed: 'Effective Speed',
         requestCount: 'Requests',
+        requestMissCount: 'Reqs / Miss',
+        requestMissTip: 'Total requests / Cache misses',
         reqUnit: 'reqs',
         sessionCount: 'Sessions',
         sessUnit: '',
@@ -1685,14 +1703,18 @@
       const mode = opts.kpiMode || (opts.showExtendedKpi ? 'session' : 'compact');
       let middleCardsHtml = '';
       if (mode === 'session') {
+        const reqCount = fmtNum(m.stepCount || 0);
+        const missNum = Number(m.cacheMissCount) || 0;
+        const missCount = fmtNum(missNum);
+        const unit = escapeHtml(t('reqUnit'));
         middleCardsHtml = `
           <div class="card">
             <div class="kpi-label">${escapeHtml(t('avgTtft'))}</div>
             <div class="kpi-value">${fmtMs(m.avgTtftMs)}</div>
           </div>
-          <div class="card">
-            <div class="kpi-label">${escapeHtml(t('requestCount'))}</div>
-            <div class="kpi-value">${fmtNum(m.stepCount || 0)}<span class="kpi-unit">${escapeHtml(t('reqUnit'))}</span></div>
+          <div class="card" title="${escapeHtml(t('requestMissTip'))}">
+            <div class="kpi-label">${escapeHtml(t('requestMissCount'))}</div>
+            <div class="kpi-value kpi-pair">${reqCount}<span class="kpi-unit">${unit}</span><span class="kpi-sep">/</span><span class="${missNum > 0 ? 'kpi-miss' : ''}">${missCount}</span><span class="kpi-unit">${unit}</span></div>
           </div>
         `;
       } else if (mode === 'daily') {
@@ -1994,7 +2016,7 @@
       if (selectionMode === 'main') {
         run = data.mainSummary || latestRun;
       } else if (selectionMode === 'subagents') {
-        run = data.subagentsSummary || { stepCount: 0, timedSteps: 0, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, totalTokens: 0, cacheHitRate: 0, avgLatencyMs: null, avgTtftMs: null, effectiveTps: null, costUsd: null, isRunning: false, modelBreakdown: [] };
+        run = data.subagentsSummary || { stepCount: 0, cacheMissCount: 0, timedSteps: 0, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, totalTokens: 0, cacheHitRate: 0, avgLatencyMs: null, avgTtftMs: null, effectiveTps: null, costUsd: null, isRunning: false, modelBreakdown: [] };
       } else {
         selectionMode = 'all';
         run = (hasChildren && data.combinedSummary) ? data.combinedSummary : (data.mainSummary || latestRun);

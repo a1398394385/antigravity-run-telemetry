@@ -574,6 +574,7 @@ function summarizeRunsList(runs) {
   let costUsd = 0;
   let hasPricedStep = false;
   let stepCount = 0;
+  let cacheMissCount = 0;
   let isRunning = false;
   const modelMap = new Map();
 
@@ -588,6 +589,9 @@ function summarizeRunsList(runs) {
     }
     if (r.isRunning) isRunning = true;
     for (const s of (r.steps || [])) {
+      if ((s.cacheReadTokens || 0) === 0 && (s.inputTokens || 0) > 0) {
+        cacheMissCount += 1;
+      }
       if (s.latencyMs !== null && s.latencyMs > 0) {
         timedSteps += 1;
         timedMs += s.latencyMs;
@@ -666,6 +670,7 @@ function summarizeRunsList(runs) {
 
   return {
     stepCount,
+    cacheMissCount,
     timedSteps,
     avgLatencyMs: timedSteps > 0 ? Math.round(timedMs / timedSteps) : null,
     ttftSteps,
