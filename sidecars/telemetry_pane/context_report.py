@@ -1490,6 +1490,9 @@ MODEL_PRICING: dict[str, tuple[tuple[date | None, tuple[tuple[int | None, dict[s
     "gemini-4-hydrogen": (
         (None, ((None, {"input": 1.50, "cache_read": 0.075, "output": 7.50}),)),
     ),
+    "gemini-4-helium": (
+        (None, ((None, {"input": 1.50, "cache_read": 0.075, "output": 7.50}),)),
+    ),
     "gemini-3.8-flash": (
         (date(2027, 1, 1), ((None, {"input": 1.50, "cache_read": 0.15, "output": 7.50}),)),
         (None, ((None, {"input": 0.75, "cache_read": 0.075, "output": 3.75}),)),
@@ -1638,6 +1641,8 @@ PRICING_SLUG_ALIASES = {
     "gemini-flash-worker-agy": "gemini-4-hydrogen",
     "gemini-4-hydrogen-sonar": "gemini-4-hydrogen",
     "gemini-4-hydrogen-orchestrator": "gemini-4-hydrogen",
+    "gemini-helium": "gemini-4-helium",
+    "gemini-helium-medium": "gemini-4-helium",
     "gemini-3.8-flash-n": "gemini-3.8-flash",
     "gemini-2.5-flash-thinking": "gemini-2.5-flash",
     "gemini-3.1-pro-preview": "gemini-3.1-pro",
@@ -1656,6 +1661,8 @@ PRICING_DISPLAY_ALIASES = {
     "gemini 4 neon": "gemini-4-neon",
     "gemini 4 hydrogen": "gemini-4-hydrogen",
     "gemini 4 hydrogen orchestrator": "gemini-4-hydrogen",
+    "gemini 4 helium": "gemini-4-helium",
+    "gemini helium": "gemini-4-helium",
     "gemini 3.8 flash": "gemini-3.8-flash",
     "gemini 3.7 flash": "gemini-3.7-flash",
     "gemini 3.6 flash": "gemini-3.6-flash",
