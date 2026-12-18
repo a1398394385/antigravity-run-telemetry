@@ -27,7 +27,7 @@ const ID_RE = /^[0-9a-f-]{8,}$/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const DATA_DIR = process.env.ANTIGRAVITY_EXECUTABLE_DATA_DIR || join(__dirname, '.data');
 const MODEL_MAP_PATH = join(DATA_DIR, 'antigravity-model-map.json');
-const DAILY_BUCKETS_CACHE_PATH = join(DATA_DIR, 'daily-buckets-v3.json');
+const DAILY_BUCKETS_CACHE_PATH = join(DATA_DIR, 'daily-buckets-v4.json');
 const QUOTA_CACHE_PATH = join(DATA_DIR, 'gemini-quota-cache.json');
 const MAX_TRAJECTORY_BYTES = 32 * 1024 * 1024;
 
@@ -1073,13 +1073,22 @@ function buildDayCacheEntries(dateKeys, bucketResults, today) {
           for (const [slotStr, ms] of Object.entries(slotObj)) {
             const slotIdx = Number(slotStr);
             if (!mSlotMap.has(slotIdx)) {
-              mSlotMap.set(slotIdx, { stepCount: 0, cacheMissCount: 0, ttftSteps: 0, ttftSumMs: 0 });
+              mSlotMap.set(slotIdx, {
+                stepCount: 0,
+                cacheMissCount: 0,
+                ttftSteps: 0,
+                ttftSumMs: 0,
+                latencySteps: 0,
+                latencySumMs: 0,
+              });
             }
             const tSlot = mSlotMap.get(slotIdx);
             tSlot.stepCount += ms.stepCount || 0;
             tSlot.cacheMissCount += ms.cacheMissCount || 0;
             tSlot.ttftSteps += ms.ttftSteps || 0;
             tSlot.ttftSumMs += ms.ttftSumMs || 0;
+            tSlot.latencySteps += ms.latencySteps || 0;
+            tSlot.latencySumMs += ms.latencySumMs || 0;
           }
         }
       }
@@ -1171,7 +1180,14 @@ async function computeDailySummary(startDate, endDate) {
       if (dayEntry.modelSlots2h) {
         for (const [model, slotMap] of dayEntry.modelSlots2h.entries()) {
           if (!radarMap.has(model)) {
-            radarMap.set(model, Array.from({ length: 12 }, () => ({ stepCount: 0, cacheMissCount: 0, ttftSteps: 0, ttftSumMs: 0 })));
+            radarMap.set(model, Array.from({ length: 12 }, () => ({
+              stepCount: 0,
+              cacheMissCount: 0,
+              ttftSteps: 0,
+              ttftSumMs: 0,
+              latencySteps: 0,
+              latencySumMs: 0,
+            })));
           }
           const arr = radarMap.get(model);
           for (const [slotIdx, ms] of slotMap.entries()) {
@@ -1181,6 +1197,8 @@ async function computeDailySummary(startDate, endDate) {
             target.cacheMissCount += ms.cacheMissCount || 0;
             target.ttftSteps += ms.ttftSteps || 0;
             target.ttftSumMs += ms.ttftSumMs || 0;
+            target.latencySteps += ms.latencySteps || 0;
+            target.latencySumMs += ms.latencySumMs || 0;
           }
         }
       }
@@ -1250,6 +1268,7 @@ async function computeDailySummary(startDate, endDate) {
           label: `${String(idx * 2).padStart(2, '0')}h`,
           stepCount: s.stepCount,
           avgTtftMs: s.ttftSteps > 0 ? Math.round(s.ttftSumMs / s.ttftSteps) : null,
+          avgLatencyMs: s.latencySteps > 0 ? Math.round(s.latencySumMs / s.latencySteps) : null,
           missRate: s.stepCount > 0 ? Math.round((s.cacheMissCount / s.stepCount) * 100) : 0,
         })),
       };

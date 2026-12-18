@@ -1665,7 +1665,8 @@
         rankModels: '模型排行',
         rankSessions: '会话排行',
         rankRadar: '拥堵雷达',
-        radarHint: '按 2h 时段平均 TTFT 分级 (悬停看详情)',
+        radarHint: '按 2h 时段延迟分级（优先 TTFT，无则回退总耗时，悬停看详情）',
+        radarLatLabel: '耗时',
         noRadarData: '当前时间窗暂无 TTFT 采样数据。',
         viewCards: '卡片',
         viewTable: '表格',
@@ -1778,7 +1779,8 @@
         rankModels: 'Models',
         rankSessions: 'Sessions',
         rankRadar: 'Congestion Radar',
-        radarHint: 'Avg TTFT by 2h slot (hover for details)',
+        radarHint: 'By 2h slot latency (TTFT first, else total latency; hover for details)',
+        radarLatLabel: 'Lat',
         noRadarData: 'No TTFT samples in this range.',
         viewCards: 'Cards',
         viewTable: 'Table',
@@ -3705,14 +3707,25 @@
                 <div class="radar-cells">
                   ${rm.slots.map(sl => {
                     let cls = '';
-                    if (sl.avgTtftMs !== null) {
+                    let metricLabel = '';
+                    if (sl.avgTtftMs !== null && sl.avgTtftMs !== undefined) {
                       if (sl.avgTtftMs < 2000) cls = 'fast';
                       else if (sl.avgTtftMs < 5000) cls = 'mid';
                       else if (sl.avgTtftMs < 10000) cls = 'slow';
                       else cls = 'hot';
+                      metricLabel = `TTFT ${fmtMsPlain(sl.avgTtftMs)}`;
+                    } else if (sl.avgLatencyMs !== null && sl.avgLatencyMs !== undefined) {
+                      if (sl.avgLatencyMs < 6000) cls = 'fast';
+                      else if (sl.avgLatencyMs < 15000) cls = 'mid';
+                      else if (sl.avgLatencyMs < 30000) cls = 'slow';
+                      else cls = 'hot';
+                      metricLabel = `${t('radarLatLabel')} ${fmtMsPlain(sl.avgLatencyMs)}`;
+                    } else if (sl.stepCount > 0) {
+                      cls = 'mid';
+                      metricLabel = '—';
                     }
                     const tip = sl.stepCount > 0
-                      ? `${sl.label}: ${sl.stepCount}${t('reqUnit')} · TTFT ${sl.avgTtftMs !== null ? fmtMsPlain(sl.avgTtftMs) : '—'} · Miss ${sl.missRate}%`
+                      ? `${sl.label}: ${sl.stepCount}${t('reqUnit')} · ${metricLabel} · Miss ${sl.missRate}%`
                       : `${sl.label}: 0`;
                     return `<div class="radar-cell ${cls}" title="${escapeHtml(tip)}">${sl.label.slice(0, 2)}</div>`;
                   }).join('')}
