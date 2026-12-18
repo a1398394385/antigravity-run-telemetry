@@ -1202,14 +1202,116 @@
     /* 实时监控页专属样式 */
     .ttl-bar {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 12px;
+      flex-direction: column;
+      gap: 6px;
+      padding: 9px 12px;
       background: var(--rt-surface);
       border: 1px solid var(--rt-border);
       border-radius: var(--rt-radius);
       font-size: 12px;
+    }
+    .ttl-bar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ttl-diag-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--rt-muted);
+      padding-top: 6px;
+      border-top: 1px solid var(--rt-border);
+    }
+    .ttl-saved {
+      font-family: var(--rt-mono);
+      color: var(--rt-c-out);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .ttl-reasons {
+      font-family: var(--rt-mono);
+      font-size: 10.5px;
+      color: var(--rt-muted);
+    }
+    .monitor-model-bar {
+      display: flex;
+      height: 6px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(128, 128, 128, 0.16);
+      gap: 1px;
+      margin: 8px 0 6px;
+    }
+    .monitor-model-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .monitor-model-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+    }
+    .monitor-model-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .monitor-model-name {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .monitor-model-right {
+      font-family: var(--rt-mono);
+      font-size: 10.5px;
+      color: var(--rt-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .live-steps-mini {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 6px;
+      border-top: 1px solid var(--rt-border);
+    }
+    .live-step-mini {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      font-family: var(--rt-mono);
+    }
+    .live-step-mini-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      font-family: var(--rt-sans);
+    }
+    .live-step-mini-model {
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .live-step-mini-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      color: var(--rt-muted);
     }
     .ttl-bar.warn {
       border-color: rgba(245, 158, 11, 0.45);
@@ -1634,6 +1736,10 @@
         colCtx: '上下文',
         colCache: '缓存',
         colCost: '费用',
+        missAbbr: '丢',
+        missDistLabel: '丢失 {n}次',
+        allCacheHealthy: '无缓存丢失',
+        sessionModelsTitle: '本会话模型分布',
         avgLatency: '平均单步耗时',
         avgTtft: '平均 TTFT',
         effectiveSpeed: '有效输出速率',
@@ -1746,6 +1852,10 @@
         colCtx: 'Context',
         colCache: 'Cache',
         colCost: 'Cost',
+        missAbbr: 'miss',
+        missDistLabel: '{n} misses',
+        allCacheHealthy: 'No cache misses',
+        sessionModelsTitle: 'Session Models',
         avgLatency: 'Avg Step Latency',
         avgTtft: 'Avg TTFT',
         effectiveSpeed: 'Effective Speed',
@@ -2513,6 +2623,15 @@
       return `<div class="step-detail">${blocks.join('')}</div>`;
     }
 
+    function toEpochMs(val) {
+      if (typeof val === 'number' && Number.isFinite(val)) return val;
+      if (typeof val === 'string' && val) {
+        const ms = Date.parse(val);
+        return Number.isFinite(ms) ? ms : 0;
+      }
+      return 0;
+    }
+
     function annotateCacheMissReasons(chronoSteps) {
       const map = new WeakMap();
       for (let i = 0; i < chronoSteps.length; i += 1) {
@@ -2535,8 +2654,8 @@
           map.set(s, { key: 'model_switch', label: t('missModel') });
           continue;
         }
-        const curMs = Date.parse(s.startedAt || s.createdAt || '') || 0;
-        const prevMs = Date.parse(prev.startedAt || prev.createdAt || '') || 0;
+        const curMs = toEpochMs(s.startedAt) || toEpochMs(s.createdAt);
+        const prevMs = toEpochMs(prev.startedAt) || toEpochMs(prev.createdAt);
         const ttlMs = resolveModelTtlMinutes(curModel) * 60_000;
         if (curMs > 0 && prevMs > 0 && (curMs - prevMs) > ttlMs) {
           map.set(s, { key: 'ttl_expired', label: t('missTtl') });
@@ -2903,15 +3022,119 @@
       const hitMainStr = latestIsMiss ? t('cacheMiss') : `${latestHitPct}%`;
       const totalReqs = m.stepCount ?? 0;
       const missReqs = m.cacheMissCount ?? 0;
-      const hitSubStr = `${t('avgSub', { val: `${m.cacheHitRate ?? 0}%` })} · ${fmtNum(totalReqs)}/${fmtNum(missReqs)}`;
+      const hitSubStr = LANG === 'zh'
+        ? `${fmtNum(totalReqs)}次 / ${fmtNum(missReqs)}${t('missAbbr')}`
+        : `${fmtNum(totalReqs)} / ${fmtNum(missReqs)} ${t('missAbbr')}`;
+      const hitCardTitle = `${t('requestMissTip')} (${t('avgSub', { val: `${m.cacheHitRate ?? 0}%` })})`;
 
-      const anchorIso = latestStep?.startedAt || latestStep?.createdAt || '';
-      const anchorMs = anchorIso ? Date.parse(anchorIso) : 0;
+      const allRawMainSteps = (data.runs || []).flatMap(r => r.steps || []);
+      const mainMissMap = annotateCacheMissReasons(allRawMainSteps);
+      const children = data.children || [];
+      const reasonCounts = { ttl_expired: 0, compaction: 0, model_switch: 0, cold: 0, upstream_miss: 0 };
+      let savedUsdSum = 0;
+      const countStepMisses = (stepsArr, rMap) => {
+        for (const st of stepsArr) {
+          if (typeof st.cacheSavedUsd === 'number') savedUsdSum += st.cacheSavedUsd;
+          const r = rMap.get(st);
+          if (r && reasonCounts[r.key] !== undefined) reasonCounts[r.key] += 1;
+        }
+      };
+      countStepMisses(allRawMainSteps, mainMissMap);
+      for (const c of children) {
+        const cSteps = (c.runs || []).flatMap(r => r.steps || []);
+        countStepMisses(cSteps, annotateCacheMissReasons(cSteps));
+      }
+      const reasonLabels = [
+        ['ttl_expired', t('missTtl')],
+        ['compaction', t('missCompact')],
+        ['model_switch', t('missModel')],
+        ['cold', t('missCold')],
+        ['upstream_miss', t('missUpstream')],
+      ];
+      const reasonParts = reasonLabels
+        .filter(([k]) => reasonCounts[k] > 0)
+        .map(([k, lbl]) => `${lbl} ${reasonCounts[k]}`);
+      const reasonSummaryStr = missReqs > 0
+        ? `${t('missDistLabel', { n: missReqs })}${reasonParts.length ? ` (${reasonParts.join(' · ')})` : ''}`
+        : t('allCacheHealthy');
+
+      const anchorMs = toEpochMs(latestStep?.startedAt) || toEpochMs(latestStep?.createdAt);
       const ttlMin = resolveModelTtlMinutes(anchorModel);
 
       const latestRun = data.runs[data.runs.length - 1];
-      const children = data.children || [];
       const runningCount = (data.isRunning ? 1 : 0) + children.filter(c => c.isRunning).length;
+
+      const subStepsChrono = children.flatMap(c => (c.runs || []).flatMap(r => r.steps || []));
+      const chartSteps = subStepsChrono.length > 0
+        ? allRawMainSteps.concat(subStepsChrono).sort((a, b) => {
+            const dt = (toEpochMs(a.startedAt) || toEpochMs(a.createdAt)) - (toEpochMs(b.startedAt) || toEpochMs(b.createdAt));
+            if (dt !== 0) return dt;
+            return (a.stepIndex ?? 0) - (b.stepIndex ?? 0);
+          })
+        : allRawMainSteps;
+
+      const modelsList = Array.isArray(m.modelBreakdown) ? m.modelBreakdown : [];
+      const modelSumTok = Math.max(1, modelsList.reduce((acc, item) => acc + (item.totalTokens || 0), 0));
+      const MODEL_PALETTE = ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ec4899'];
+      const modelsCardHtml = modelsList.length > 0 ? `
+        <div class="card">
+          <div class="section-title-row">
+            <div class="section-title">${escapeHtml(t('sessionModelsTitle'))}</div>
+            <span class="section-meta">${escapeHtml(fmtNum(m.totalTokens || 0))} tok</span>
+          </div>
+          <div class="monitor-model-bar">
+            ${modelsList.map((mb, idx) => {
+              const w = Math.max(2, ((mb.totalTokens || 0) / modelSumTok) * 100);
+              return `<div style="width:${w.toFixed(1)}%;background:${MODEL_PALETTE[idx % MODEL_PALETTE.length]}" title="${escapeHtml(mb.displayName || mb.model)}: ${escapeHtml(fmtNum(mb.totalTokens))}"></div>`;
+            }).join('')}
+          </div>
+          <div class="monitor-model-list">
+            ${modelsList.map((mb, idx) => {
+              const pctShare = Math.round(((mb.totalTokens || 0) / modelSumTok) * 100);
+              const mbCost = fmtUsdInline(mb.costUsd) || '';
+              return `
+                <div class="monitor-model-row">
+                  <div class="monitor-model-left">
+                    <span class="ctx-cat-dot" style="background:${MODEL_PALETTE[idx % MODEL_PALETTE.length]}"></span>
+                    <span class="monitor-model-name" title="${escapeHtml(mb.model)}">${escapeHtml(mb.displayName || mb.model)}</span>
+                  </div>
+                  <span class="monitor-model-right">${pctShare}% · ${mb.stepCount}${escapeHtml(t('reqUnit'))}${mbCost ? ` · ${escapeHtml(mbCost)}` : ''}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      const recentRunSteps = (latestRun?.steps || []).slice(-4).reverse();
+      const miniStepsHtml = recentRunSteps.length > 0 ? `
+        <div class="live-steps-mini">
+          ${recentRunSteps.map(s => {
+            const denom = (s.inputTokens || 0) + (s.cacheReadTokens || 0);
+            const pct = denom > 0 ? Math.round((s.cacheReadTokens / denom) * 100) : 0;
+            const isMiss = s.cacheReadTokens === 0 && s.inputTokens > 0;
+            const missR = isMiss ? mainMissMap.get(s) : null;
+            const pillCls = isMiss ? 'miss' : (pct < 50 ? 'warn' : 'hit');
+            const pillTxt = isMiss ? (missR ? `${t('cacheMiss')}·${missR.label}` : t('cacheMiss')) : `${pct}%`;
+            const tpsTxt = s.tps != null ? `${s.tps}t/s` : '';
+            const latTxt = s.latencyMs != null ? fmtMsPlain(s.latencyMs) : '';
+            return `
+              <div class="live-step-mini">
+                <div class="live-step-mini-left">
+                  <span class="live-step-mini-model">${escapeHtml(s.displayName || s.baseModel || s.model)}</span>
+                  ${s.thinkingLevel ? thinkingPillHtml(s.thinkingLevel) : ''}
+                  ${s.isCheckpoint ? `<span class="checkpoint-pill">${escapeHtml(t('checkpointTag'))}</span>` : ''}
+                </div>
+                <div class="live-step-mini-right">
+                  ${tpsTxt ? `<span style="color:var(--rt-c-out)">${escapeHtml(tpsTxt)}</span>` : ''}
+                  ${latTxt ? `<span>${escapeHtml(latTxt)}</span>` : ''}
+                  <span class="cache-pill ${pillCls}">${escapeHtml(pillTxt)}</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      ` : '';
 
       const subRowsHtml = children.slice(0, 4).map(c => {
         const cLabel = (c.label && c.label !== 'subagent' ? c.label : '') || c.runs?.[0]?.promptPreview || c.conversationId.slice(0, 8);
@@ -2958,7 +3181,7 @@
               <div class="bento-val-md">${stepCostHtml}</div>
               <div class="bento-sub">${escapeHtml(t('cumulCostSub', { val: totalCostStr }))}</div>
             </div>
-            <div class="bento-card" title="${escapeHtml(t('requestMissTip'))}">
+            <div class="bento-card" title="${escapeHtml(hitCardTitle)}">
               <div class="bento-head"><span>${escapeHtml(t('cacheHitRate'))}</span></div>
               <div class="bento-val-md" style="${hitColor}">${escapeHtml(hitMainStr)}</div>
               <div class="bento-sub">${escapeHtml(hitSubStr)}</div>
@@ -2967,14 +3190,30 @@
         </div>
         ${anchorMs > 0 ? `
           <div class="ttl-bar" id="monitor-ttl-bar" data-anchor-ms="${anchorMs}" data-ttl-min="${ttlMin}" data-model="${escapeHtml(anchorModel)}">
-            <div class="ttl-info">
-              <span class="ttl-dot"></span>
-              <span class="ttl-text" id="monitor-ttl-text"></span>
+            <div class="ttl-bar-top">
+              <div class="ttl-info">
+                <span class="ttl-dot"></span>
+                <span class="ttl-text" id="monitor-ttl-text"></span>
+              </div>
+              <button type="button" class="ttl-copy-btn" id="btn-copy-compact">${escapeHtml(t('ttlCopyCompact'))}</button>
             </div>
-            <button type="button" class="ttl-copy-btn" id="btn-copy-compact">${escapeHtml(t('ttlCopyCompact'))}</button>
+            <div class="ttl-diag-row">
+              <span class="ttl-saved">${savedUsdSum > 0 ? escapeHtml(t('savedSub', { val: fmtUsdInline(savedUsdSum) || '$0' })) : escapeHtml(t('avgSub', { val: `${m.cacheHitRate ?? 0}%` }))}</span>
+              <span class="ttl-reasons">${escapeHtml(reasonSummaryStr)}</span>
+            </div>
           </div>
         ` : ''}
         ${renderContextWindowCardHtml(data, lastContextReport)}
+        ${chartSteps.length > 0 ? `
+          <div class="card">
+            <div class="section-title-row">
+              <div class="section-title">${escapeHtml(t('tokenUsageTitle'))}</div>
+              ${chartSteps.length > 15 ? `<span class="section-meta">${escapeHtml(t('tokRecentRange', { shown: 15, total: chartSteps.length }))}</span>` : ''}
+            </div>
+            ${renderStepTokenChartHtml(chartSteps)}
+          </div>
+        ` : ''}
+        ${modelsCardHtml}
         <div class="live-card" id="monitor-jump-details">
           <div class="live-card-head">
             <span>${escapeHtml(t('liveTaskTitle'))}${runningCount > 0 ? ` · ${escapeHtml(t('running'))}` : ''}</span>
@@ -2985,11 +3224,13 @@
             <span>${escapeHtml(t('stepsCount', { n: latestRun?.stepCount || 0 }))} · ${escapeHtml(fmtNum(latestRun?.totalTokens || 0))} tok</span>
             <span style="font-family:var(--rt-mono);white-space:nowrap;">${escapeHtml(latestRunCost)}</span>
           </div>
+          ${miniStepsHtml}
           ${subRowsHtml}
         </div>
       `;
 
       bindNavBar();
+      bindTokenChartTooltip();
       if (anchorMs > 0) {
         updateTtlBarDom();
         ttlTimerId = setInterval(updateTtlBarDom, 1000);
