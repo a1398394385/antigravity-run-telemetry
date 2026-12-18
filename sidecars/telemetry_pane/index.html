@@ -1238,46 +1238,6 @@
       font-size: 10.5px;
       color: var(--rt-muted);
     }
-    .monitor-model-bar {
-      display: flex;
-      height: 6px;
-      border-radius: 999px;
-      overflow: hidden;
-      background: rgba(128, 128, 128, 0.16);
-      gap: 1px;
-      margin: 8px 0 6px;
-    }
-    .monitor-model-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .monitor-model-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 11px;
-    }
-    .monitor-model-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-    .monitor-model-name {
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .monitor-model-right {
-      font-family: var(--rt-mono);
-      font-size: 10.5px;
-      color: var(--rt-muted);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
     .live-steps-mini {
       display: flex;
       flex-direction: column;
@@ -1724,7 +1684,6 @@
         missAbbr: '丢',
         missDistLabel: '丢失 {n}次',
         allCacheHealthy: '无缓存丢失',
-        sessionModelsTitle: '本会话模型分布',
         avgLatency: '平均单步耗时',
         avgTtft: '平均 TTFT',
         effectiveSpeed: '有效输出速率',
@@ -1838,7 +1797,6 @@
         missAbbr: 'miss',
         missDistLabel: '{n} misses',
         allCacheHealthy: 'No cache misses',
-        sessionModelsTitle: 'Session Models',
         avgLatency: 'Avg Step Latency',
         avgTtft: 'Avg TTFT',
         effectiveSpeed: 'Effective Speed',
@@ -3056,39 +3014,6 @@
           })
         : allRawMainSteps;
 
-      const modelsList = Array.isArray(m.modelBreakdown) ? m.modelBreakdown : [];
-      const modelSumTok = Math.max(1, modelsList.reduce((acc, item) => acc + (item.totalTokens || 0), 0));
-      const MODEL_PALETTE = ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ec4899'];
-      const modelsCardHtml = modelsList.length > 0 ? `
-        <div class="card">
-          <div class="section-title-row">
-            <div class="section-title">${escapeHtml(t('sessionModelsTitle'))}</div>
-            <span class="section-meta">${escapeHtml(fmtNum(m.totalTokens || 0))} tok</span>
-          </div>
-          <div class="monitor-model-bar">
-            ${modelsList.map((mb, idx) => {
-              const w = Math.max(2, ((mb.totalTokens || 0) / modelSumTok) * 100);
-              return `<div style="width:${w.toFixed(1)}%;background:${MODEL_PALETTE[idx % MODEL_PALETTE.length]}" title="${escapeHtml(mb.displayName || mb.model)}: ${escapeHtml(fmtNum(mb.totalTokens))}"></div>`;
-            }).join('')}
-          </div>
-          <div class="monitor-model-list">
-            ${modelsList.map((mb, idx) => {
-              const pctShare = Math.round(((mb.totalTokens || 0) / modelSumTok) * 100);
-              const mbCost = fmtUsdInline(mb.costUsd) || '';
-              return `
-                <div class="monitor-model-row">
-                  <div class="monitor-model-left">
-                    <span class="ctx-cat-dot" style="background:${MODEL_PALETTE[idx % MODEL_PALETTE.length]}"></span>
-                    <span class="monitor-model-name" title="${escapeHtml(mb.model)}">${escapeHtml(mb.displayName || mb.model)}</span>
-                  </div>
-                  <span class="monitor-model-right">${pctShare}% · ${mb.stepCount}${escapeHtml(t('reqUnit'))}${mbCost ? ` · ${escapeHtml(mbCost)}` : ''}</span>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      ` : '';
-
       const recentRunSteps = (latestRun?.steps || []).slice(-4).reverse();
       const miniStepsHtml = recentRunSteps.length > 0 ? `
         <div class="live-steps-mini">
@@ -3195,7 +3120,6 @@
             ${renderStepTokenChartHtml(chartSteps)}
           </div>
         ` : ''}
-        ${modelsCardHtml}
         <div class="live-card" id="monitor-jump-details">
           <div class="live-card-head">
             <span>${escapeHtml(t('liveTaskTitle'))}${runningCount > 0 ? ` · ${escapeHtml(t('running'))}` : ''}</span>
