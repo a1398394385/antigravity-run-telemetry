@@ -2435,12 +2435,15 @@ def load(db_path: Path) -> tuple[list[Step], Msg | None]:
 # Native context windows from the model catalog, which the CLI fetches from the server
 # (ModelInfo.max_tokens) and never writes to disk. Matched by model ID prefix; the first
 # match wins. Add a row when a new model family ships.
+# Antigravity 对 Gemini 系列实际可用的上下文上限为 512K（低于服务端 catalog 上报的 1M）
+ANTIGRAVITY_GEMINI_CONTEXT_LIMIT = 512_000
+
 NATIVE_CONTEXT_WINDOWS = [
     ("claude-opus-4-6", 250_000),
     ("claude-sonnet-4-6", 250_000),
     ("claude-", 1_000_000),
     ("gpt-oss-", 131_072),
-    ("gemini-", 1_048_576),
+    ("gemini-", ANTIGRAVITY_GEMINI_CONTEXT_LIMIT),
 ]
 
 EFFORT_LEVELS = ("minimal", "low", "medium", "high", "xhigh", "max")
@@ -2808,6 +2811,10 @@ def main():
     catalog_entry = _lookup_catalog_entry(catalog, gen)
     cat_max = _safe_max_tokens(catalog_entry.get("maxTokens"))
     limit = args.limit if args.limit > 0 else cat_max or context_limit(gen)
+    if args.limit <= 0 and limit > ANTIGRAVITY_GEMINI_CONTEXT_LIMIT:
+        slug_candidates = [s.lower() for s in _model_slug_candidates(gen)]
+        if any(s.startswith("gemini-") for s in slug_candidates):
+            limit = ANTIGRAVITY_GEMINI_CONTEXT_LIMIT
     st = collect_stats(steps, gen, limit)
     model = _safe_str(catalog_entry.get("displayName")) or model_name(gen)
     system_files = detect_system_files(os.path.expanduser("~"), args.workspace, effective_app_dir, gemini_dir=effective_gemini_dir)
