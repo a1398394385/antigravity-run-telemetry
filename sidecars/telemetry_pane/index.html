@@ -2709,7 +2709,7 @@
     function resolveModelTtlMinutes(modelName) {
       const m = String(modelName || '').toLowerCase();
       if (m.includes('neon')) return 60;
-      if (m.includes('hydrogen')) return 25;
+      if (m.includes('hydrogen') || m.includes('helium')) return 25;
       if (m.includes('claude')) return 5;
       return 30;
     }
