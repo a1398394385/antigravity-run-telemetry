@@ -1149,7 +1149,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
+      flex-wrap: nowrap;
     }
     .ctx-card-title {
       display: flex;
@@ -1157,6 +1158,8 @@
       gap: 6px;
       font-size: 12px;
       font-weight: 600;
+      min-width: 0;
+      white-space: nowrap;
     }
     .ctx-model-pill {
       font-size: 10px;
@@ -1165,6 +1168,30 @@
       border-radius: 999px;
       background: rgba(59, 130, 246, 0.14);
       color: var(--rt-c-in);
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ctx-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--rt-mono);
+      font-size: 11px;
+      color: var(--rt-muted);
+    }
+    .ctx-detail-btn {
+      appearance: none;
+      border: 1px solid var(--rt-border);
+      background: transparent;
+      color: var(--rt-muted);
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .ctx-calibrated-pill {
       font-size: 10px;
@@ -2374,8 +2401,8 @@
           map.set(s, { key: 'model_switch', label: t('missModel') });
           continue;
         }
-        const curMs = Date.parse(s.startTs || s.createdAt || '') || 0;
-        const prevMs = Date.parse(prev.startTs || prev.createdAt || '') || 0;
+        const curMs = Date.parse(s.startedAt || s.createdAt || '') || 0;
+        const prevMs = Date.parse(prev.startedAt || prev.createdAt || '') || 0;
         const ttlMs = resolveModelTtlMinutes(curModel) * 60_000;
         if (curMs > 0 && prevMs > 0 && (curMs - prevMs) > ttlMs) {
           map.set(s, { key: 'ttl_expired', label: t('missTtl') });
@@ -2550,6 +2577,24 @@
       return '';
     }
 
+    function localizeCatName(cat) {
+      if (LANG !== 'zh') return cat.name;
+      const raw = String(cat.name || '').toLowerCase();
+      if (raw.includes('tool call') || raw.includes('tool result') || raw.includes('tool output')) return '工具结果';
+      if (raw.includes('agent response') || raw.includes('model response')) return '模型回复';
+      if (raw.includes('system tool')) return '系统工具';
+      if (raw === 'rules' || raw.includes('user rule')) return '用户规则';
+      if (raw.includes('system prompt')) return '系统提示词';
+      if (raw.includes('subagent')) return '子代理';
+      if (raw.includes('plugin')) return '插件';
+      if (raw.includes('user message')) return '用户消息';
+      if (raw.includes('mcp')) return 'MCP 工具';
+      if (raw.includes('checkpoint') || raw.includes('summary')) return '压缩摘要';
+      if (raw.includes('knowledge')) return '知识库';
+      if (raw.includes('artifact')) return 'Artifacts';
+      return cat.name;
+    }
+
     function renderContextWindowCardHtml(sessionData, report) {
       if (!report || report.error) {
         return `
@@ -2577,7 +2622,8 @@
         .map((c, idx) => {
           const val = Math.round((c.tokens || 0) * scale);
           const color = CTX_CAT_COLORS[c.key] || ['#3b82f6', '#10b981', '#8b5cf6', '#f59e0b', '#ef4444', '#06b6d4'][idx % 6];
-          return { ...c, scaledTokens: val, color, tip: buildCatTooltip(c.key, report) };
+          const label = localizeCatName(c);
+          return { ...c, label, scaledTokens: val, color, tip: buildCatTooltip(c.key, report) };
         })
         .filter(c => c.scaledTokens > 0)
         .sort((a, b) => b.scaledTokens - a.scaledTokens);
@@ -2585,14 +2631,14 @@
       const segDenom = limit > 0 ? limit : Math.max(1, usedTokens);
       const segsHtml = cats.map(c => {
         const w = Math.max(0.5, (c.scaledTokens / segDenom) * 100);
-        return `<div class="ctx-seg" style="width:${w.toFixed(2)}%;background:${c.color}" title="${escapeHtml(c.name)}: ${escapeHtml(fmtNum(c.scaledTokens))}"></div>`;
+        return `<div class="ctx-seg" style="width:${w.toFixed(2)}%;background:${c.color}" title="${escapeHtml(c.label)}: ${escapeHtml(fmtNum(c.scaledTokens))}"></div>`;
       }).join('');
 
       const itemsHtml = cats.slice(0, 10).map(c => `
         <div class="ctx-cat-item"${c.tip ? ` title="${escapeHtml(c.tip)}"` : ''}>
           <div class="ctx-cat-left">
             <span class="ctx-cat-dot" style="background:${c.color}"></span>
-            <span class="ctx-cat-name">${escapeHtml(c.name)}</span>
+            <span class="ctx-cat-name">${escapeHtml(c.label)}</span>
           </div>
           <span class="ctx-cat-val">${escapeHtml(fmtNum(c.scaledTokens))}</span>
         </div>
@@ -2603,13 +2649,13 @@
           <div class="ctx-card-head">
             <div class="ctx-card-title">
               <span>${escapeHtml(t('ctxWindowTitle'))}</span>
-              ${report.model ? `<span class="ctx-model-pill">${escapeHtml(report.model)}</span>` : ''}
-              ${needCalibrate ? `<span class="ctx-calibrated-pill">${escapeHtml(t('ctxCalibrated'))}</span>` : ''}
+              ${report.model ? `<span class="ctx-model-pill" title="${escapeHtml(report.model)}">${escapeHtml(report.model)}</span>` : ''}
             </div>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <span class="ctx-usage-num">${escapeHtml(fmtNum(usedTokens))} / ${escapeHtml(fmtNum(limit))} (${usedPct.toFixed(1)}%)</span>
-              <button type="button" class="ctx-detail-btn" id="btn-full-ctx">${escapeHtml(t('ctxFullReport'))}</button>
-            </div>
+            <button type="button" class="ctx-detail-btn" id="btn-full-ctx">${escapeHtml(t('ctxFullReport'))}</button>
+          </div>
+          <div class="ctx-meta-row">
+            <span>${needCalibrate ? `<span class="ctx-calibrated-pill">${escapeHtml(t('ctxCalibrated'))}</span>` : ''}</span>
+            <span class="ctx-usage-num">${escapeHtml(fmtNum(usedTokens))} / ${escapeHtml(fmtNum(limit))} (${usedPct.toFixed(1)}%)</span>
           </div>
           <div class="ctx-seg-bar">${segsHtml}</div>
           <div class="ctx-cat-grid">${itemsHtml}</div>
@@ -2652,13 +2698,18 @@
       const m = data.combinedSummary || data.summary || {};
       const latestStep = getLatestMainStep(data);
       const latestTpsVal = latestStep?.pureOutputTps ?? latestStep?.effectiveTps ?? m.effectiveTps;
-      const latestTpsStr = latestTpsVal !== null && latestTpsVal !== undefined ? `${latestTpsVal} t/s` : '—';
+      const latestTpsHtml = latestTpsVal !== null && latestTpsVal !== undefined
+        ? `${escapeHtml(String(latestTpsVal))}<span class="kpi-unit">t/s</span>`
+        : '—';
       const avgTpsStr = m.effectiveTps !== null && m.effectiveTps !== undefined ? `${m.effectiveTps} t/s` : '—';
-      const latestTtftStr = latestStep?.ttftMs !== null && latestStep?.ttftMs !== undefined ? fmtMs(latestStep.ttftMs) : (m.avgTtftMs !== null && m.avgTtftMs !== undefined ? fmtMs(m.avgTtftMs) : '—');
-      const avgTtftStr = m.avgTtftMs !== null && m.avgTtftMs !== undefined ? fmtMs(m.avgTtftMs) : '—';
+      const latestTtftHtml = latestStep?.ttftMs !== null && latestStep?.ttftMs !== undefined
+        ? fmtMs(latestStep.ttftMs)
+        : fmtMs(m.avgTtftMs);
+      const avgTtftPlain = m.avgTtftMs !== null && m.avgTtftMs !== undefined ? fmtMsPlain(m.avgTtftMs) : '—';
       const totalReqs = m.stepCount ?? 0;
       const missReqs = m.cacheMissCount ?? 0;
-      const costStr = m.costUsd !== null && m.costUsd !== undefined ? fmtCost(m.costUsd) : '—';
+      const unit = escapeHtml(t('reqUnit'));
+      const costHtml = fmtCost(m.costUsd);
       let savedUsdSum = 0;
       for (const r of (data.runs || [])) {
         for (const s of (r.steps || [])) {
@@ -2671,7 +2722,7 @@
         }
       }
 
-      const anchorIso = latestStep?.startTs || latestStep?.ts || '';
+      const anchorIso = latestStep?.startedAt || latestStep?.createdAt || '';
       const anchorMs = anchorIso ? Date.parse(anchorIso) : 0;
       const anchorModel = latestStep?.displayName || latestStep?.baseModel || latestStep?.model || 'Model';
       const ttlMin = resolveModelTtlMinutes(anchorModel);
@@ -2680,38 +2731,49 @@
       const children = data.children || [];
       const runningCount = (data.isRunning ? 1 : 0) + children.filter(c => c.isRunning).length;
 
-      const subRowsHtml = children.slice(0, 4).map(c => `
-        <div class="live-sub-row">
-          <div class="live-sub-name">
-            <span class="agent-pill">${escapeHtml(t('subagentTag'))}</span>
-            <span>${escapeHtml(c.title || c.conversationId.slice(0, 8))}</span>
+      const subRowsHtml = children.slice(0, 4).map(c => {
+        const cLabel = (c.label && c.label !== 'subagent' ? c.label : '') || c.runs?.[0]?.promptPreview || c.conversationId.slice(0, 8);
+        const cSteps = c.summary?.stepCount ?? 0;
+        const cTag = c.kind === 'swarm' ? 'Swarm' : t('subagentTag');
+        return `
+          <div class="live-sub-row">
+            <div class="live-sub-name">
+              <span class="agent-pill">${escapeHtml(cTag)}</span>
+              <span>${escapeHtml(cLabel)}</span>
+            </div>
+            <span style="font-family:var(--rt-mono);flex-shrink:0;">${escapeHtml(c.isRunning ? t('running') : t('stepsCount', { n: cSteps }))}</span>
           </div>
-          <span style="font-family:var(--rt-mono);flex-shrink:0;">${escapeHtml(c.isRunning ? t('running') : t('stepsCount', { n: c.stepCount }))}</span>
-        </div>
-      `).join('');
+        `;
+      }).join('');
+
+      const savedSubStr = savedUsdSum > 0
+        ? t('savedSub', { val: fmtUsdInline(savedUsdSum) || '$0' })
+        : `${t('tokTotal')} ${fmtNum(m.totalTokens || 0)}`;
+      const latestRunTitle = latestRun?.promptPreview || t('runFallback', { n: latestRun?.runIndex || 1 });
+      const latestRunCost = latestRun?.costUsd != null ? (fmtUsdInline(latestRun.costUsd) || '') : '';
 
       $app.innerHTML = `
         ${renderNavBarHtml()}
-        <div class="kpis">
-          <div class="kpi">
+        <div class="grid-2">
+          <div class="card">
             <div class="kpi-label">${escapeHtml(t('latestSpeed'))}</div>
-            <div class="kpi-val accent-green">${escapeHtml(latestTpsStr)}</div>
+            <div class="kpi-value" style="color:var(--rt-c-out)">${latestTpsHtml}</div>
             <div class="kpi-sub">${escapeHtml(t('avgSub', { val: avgTpsStr }))}</div>
           </div>
-          <div class="kpi">
+          <div class="card">
             <div class="kpi-label">${escapeHtml(t('latestTtft'))}</div>
-            <div class="kpi-val">${escapeHtml(latestTtftStr)}</div>
-            <div class="kpi-sub">${escapeHtml(t('avgSub', { val: avgTtftStr }))}</div>
+            <div class="kpi-value">${latestTtftHtml}</div>
+            <div class="kpi-sub">${escapeHtml(t('avgSub', { val: avgTtftPlain }))}</div>
           </div>
-          <div class="kpi">
+          <div class="card">
             <div class="kpi-label">${escapeHtml(t('requestMissCount'))}</div>
-            <div class="kpi-val kpi-pair"><span>${totalReqs}${escapeHtml(t('reqUnit'))}</span><span class="kpi-sep">/</span><span class="kpi-miss">${missReqs}${escapeHtml(t('reqUnit'))}</span></div>
+            <div class="kpi-value kpi-pair">${fmtNum(totalReqs)}<span class="kpi-unit">${unit}</span><span class="kpi-sep">/</span><span class="${missReqs > 0 ? 'kpi-miss' : ''}">${fmtNum(missReqs)}</span><span class="kpi-unit">${unit}</span></div>
             <div class="kpi-sub">${escapeHtml(t('hitRateSub', { pct: m.cacheHitRate ?? 0 }))}</div>
           </div>
-          <div class="kpi">
+          <div class="card">
             <div class="kpi-label">${escapeHtml(t('estCost'))}</div>
-            <div class="kpi-val">${escapeHtml(costStr)}</div>
-            <div class="kpi-sub">${escapeHtml(savedUsdSum > 0 ? t('savedSub', { val: fmtCost(savedUsdSum) }) : `${t('tokTotal')} ${fmtNum(m.totalTokens || 0)}`)}</div>
+            <div class="kpi-value">${costHtml}</div>
+            <div class="kpi-sub">${escapeHtml(savedSubStr)}</div>
           </div>
         </div>
         ${anchorMs > 0 ? `
@@ -2727,12 +2789,12 @@
         <div class="live-card" id="monitor-jump-details">
           <div class="live-card-head">
             <span>${escapeHtml(t('liveTaskTitle'))}${runningCount > 0 ? ` · ${escapeHtml(t('running'))}` : ''}</span>
-            <span style="font-size:11px;color:var(--rt-c-in);font-weight:500;">${escapeHtml(t('viewAllDetails'))}</span>
+            <span style="font-size:11px;color:var(--rt-c-in);font-weight:500;white-space:nowrap;">${escapeHtml(t('viewAllDetails'))}</span>
           </div>
-          <div class="live-prompt" title="${escapeHtml(latestRun?.prompt || '')}">${escapeHtml(latestRun?.prompt || t('runFallback', { n: latestRun?.runIndex || 1 }))}</div>
+          <div class="live-prompt" title="${escapeHtml(latestRunTitle)}">${escapeHtml(latestRunTitle)}</div>
           <div class="live-sub-row">
             <span>${escapeHtml(t('stepsCount', { n: latestRun?.stepCount || 0 }))} · ${escapeHtml(fmtNum(latestRun?.totalTokens || 0))} tok</span>
-            <span style="font-family:var(--rt-mono);">${escapeHtml(latestRun?.costUsd != null ? fmtCost(latestRun.costUsd) : '')}</span>
+            <span style="font-family:var(--rt-mono);white-space:nowrap;">${escapeHtml(latestRunCost)}</span>
           </div>
           ${subRowsHtml}
         </div>
