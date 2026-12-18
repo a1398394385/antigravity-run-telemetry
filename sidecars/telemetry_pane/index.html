@@ -1070,6 +1070,357 @@
       color: var(--rt-muted);
       padding: 36px 16px;
     }
+
+    /* 实时监控页专属样式 */
+    .ttl-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--rt-surface);
+      border: 1px solid var(--rt-border);
+      border-radius: var(--rt-radius);
+      font-size: 12px;
+    }
+    .ttl-bar.warn {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.08);
+    }
+    .ttl-bar.expired {
+      border-color: rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.08);
+    }
+    .ttl-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .ttl-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--rt-live);
+      flex-shrink: 0;
+    }
+    .ttl-bar.warn .ttl-dot { background: #f59e0b; }
+    .ttl-bar.expired .ttl-dot { background: #ef4444; }
+    .ttl-text {
+      font-family: var(--rt-mono);
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ttl-copy-btn {
+      appearance: none;
+      border: 1px solid var(--rt-border);
+      background: var(--rt-bg);
+      color: var(--rt-text);
+      font-family: var(--rt-mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .ttl-copy-btn:hover { background: var(--rt-surface-hover); }
+
+    .kpi-sub {
+      margin-top: 2px;
+      font-family: var(--rt-mono);
+      font-size: 10px;
+      color: var(--rt-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ctx-card {
+      background: var(--rt-surface);
+      border: 1px solid var(--rt-border);
+      border-radius: var(--rt-radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ctx-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ctx-card-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .ctx-model-pill {
+      font-size: 10px;
+      font-weight: 500;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.14);
+      color: var(--rt-c-in);
+    }
+    .ctx-calibrated-pill {
+      font-size: 10px;
+      font-weight: 500;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--rt-c-out);
+    }
+    .ctx-usage-num {
+      font-family: var(--rt-mono);
+      font-size: 11px;
+      color: var(--rt-muted);
+      white-space: nowrap;
+    }
+    .ctx-seg-bar {
+      display: flex;
+      height: 7px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(128, 128, 128, 0.16);
+      gap: 1px;
+    }
+    .ctx-seg {
+      height: 100%;
+      min-width: 2px;
+      transition: width 0.2s ease;
+    }
+    .ctx-cat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 14px;
+    }
+    .ctx-cat-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      min-width: 0;
+    }
+    .ctx-cat-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .ctx-cat-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .ctx-cat-name {
+      color: var(--rt-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ctx-cat-item[title] .ctx-cat-name {
+      text-decoration: underline dotted var(--rt-border);
+      text-underline-offset: 2px;
+      cursor: help;
+    }
+    .ctx-cat-val {
+      font-family: var(--rt-mono);
+      font-weight: 600;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+    .ctx-detail-btn {
+      appearance: none;
+      border: 1px solid var(--rt-border);
+      background: transparent;
+      color: var(--rt-muted);
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .ctx-detail-btn:hover {
+      color: var(--rt-text);
+      background: var(--rt-surface-hover);
+    }
+    .live-card {
+      background: var(--rt-surface);
+      border: 1px solid var(--rt-border);
+      border-radius: var(--rt-radius);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .live-card:hover {
+      border-color: var(--rt-muted);
+    }
+    .live-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .live-prompt {
+      color: var(--rt-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .live-sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--rt-muted);
+    }
+    .live-sub-name {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sub-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      background: var(--rt-bg);
+      border: 1px solid var(--rt-border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+    .sub-tab {
+      flex: 1;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--rt-muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .sub-tab.active {
+      background: var(--rt-surface-hover);
+      color: var(--rt-text);
+    }
+    .radar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 12px;
+      border-top: 1px solid var(--rt-border);
+    }
+    .radar-row:first-child { border-top: 0; }
+    .radar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .radar-cells {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 3px;
+    }
+    .radar-cell {
+      height: 16px;
+      border-radius: 3px;
+      background: rgba(128, 128, 128, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--rt-mono);
+      font-size: 8px;
+      color: var(--rt-muted);
+    }
+    .radar-cell.fast { background: rgba(16, 185, 129, 0.25); color: var(--rt-c-out); }
+    .radar-cell.mid { background: rgba(59, 130, 246, 0.25); color: var(--rt-c-in); }
+    .radar-cell.slow { background: rgba(245, 158, 11, 0.28); color: #f59e0b; }
+    .radar-cell.hot { background: rgba(239, 68, 68, 0.28); color: #ef4444; }
+    .view-toggle {
+      display: inline-flex;
+      border: 1px solid var(--rt-border);
+      border-radius: 7px;
+      padding: 2px;
+      background: var(--rt-surface);
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .view-toggle-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--rt-muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .view-toggle-btn.active {
+      background: var(--rt-surface-hover);
+      color: var(--rt-text);
+    }
+    .delta-pill {
+      font-family: var(--rt-mono);
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(59, 130, 246, 0.12);
+      color: var(--rt-c-in);
+      margin-right: 4px;
+    }
+    .step-table-wrap {
+      background: var(--rt-surface);
+      border: 1px solid var(--rt-border);
+      border-radius: var(--rt-radius);
+      overflow-x: auto;
+    }
+    .step-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      font-family: var(--rt-mono);
+    }
+    .step-tbl th {
+      text-align: left;
+      font-family: var(--rt-sans);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--rt-muted);
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--rt-border);
+      white-space: nowrap;
+    }
+    .step-tbl td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--rt-border);
+      white-space: nowrap;
+    }
+    .step-tbl tr.tbl-row { cursor: pointer; }
+    .step-tbl tr.tbl-row:hover td { background: var(--rt-surface-hover); }
+    .step-tbl tr.tbl-detail-row td {
+      padding: 6px 10px 10px;
+      white-space: normal;
+      background: var(--rt-bg);
+    }
   </style>
 </head>
 <body>
@@ -1087,9 +1438,44 @@
     const I18N = {
       zh: {
         loading: '正在读取本轮 RUN 遥测数据…',
-        navSession: '会话',
-        navDaily: '每天',
-        navContext: '上下文',
+        navMonitor: '实时监控',
+        navDaily: '用量统计',
+        navSession: '调用明细',
+        latestSpeed: '输出速度',
+        latestTtft: '首字延迟',
+        avgSub: '均值 {val}',
+        hitRateSub: '命中率 {pct}%',
+        savedSub: '缓存省 {val}',
+        ttlRemaining: '缓存剩余 {time} ({model} · {ttl}m)',
+        ttlExpired: '缓存可能已过期 ({model} · {ttl}m)',
+        ttlCopyCompact: '复制 /compact',
+        ttlCopied: '已复制 ✓',
+        ctxWindowTitle: '上下文窗口',
+        ctxCalibrated: '已校准',
+        ctxFullReport: '完整报告 ↗',
+        ctxBackMonitor: '← 返回实时监控',
+        ctxLoading: '正在分析上下文构成…',
+        liveTaskTitle: '当前轮次与子代理',
+        viewAllDetails: '查看全部明细 ›',
+        rankModels: '模型排行',
+        rankSessions: '会话排行',
+        rankRadar: '拥堵雷达',
+        radarHint: '按 2h 时段平均 TTFT 分级 (悬停看详情)',
+        noRadarData: '当前时间窗暂无 TTFT 采样数据。',
+        viewCards: '卡片',
+        viewTable: '表格',
+        missCold: '冷启动',
+        missCompact: '压缩',
+        missModel: '切模型',
+        missTtl: '超时',
+        missUpstream: '上游',
+        colStep: '步序',
+        colModel: '模型',
+        colSpeed: '速度',
+        colTtft: '首字',
+        colCtx: '上下文',
+        colCache: '缓存',
+        colCost: '费用',
         avgLatency: '平均单步耗时',
         avgTtft: '平均 TTFT',
         effectiveSpeed: '有效输出速率',
@@ -1161,9 +1547,44 @@
       },
       en: {
         loading: 'Loading run telemetry…',
-        navSession: 'Session',
-        navDaily: 'Daily',
-        navContext: 'Context',
+        navMonitor: 'Live Monitor',
+        navDaily: 'Usage Stats',
+        navSession: 'Call Details',
+        latestSpeed: 'Output Speed',
+        latestTtft: 'TTFT',
+        avgSub: 'Avg {val}',
+        hitRateSub: 'Hit {pct}%',
+        savedSub: 'Saved {val}',
+        ttlRemaining: 'Cache TTL {time} ({model} · {ttl}m)',
+        ttlExpired: 'Cache likely expired ({model} · {ttl}m)',
+        ttlCopyCompact: 'Copy /compact',
+        ttlCopied: 'Copied ✓',
+        ctxWindowTitle: 'Context Window',
+        ctxCalibrated: 'Calibrated',
+        ctxFullReport: 'Full Report ↗',
+        ctxBackMonitor: '← Back to Monitor',
+        ctxLoading: 'Analyzing context breakdown…',
+        liveTaskTitle: 'Current Turn & Subagents',
+        viewAllDetails: 'View all details ›',
+        rankModels: 'Models',
+        rankSessions: 'Sessions',
+        rankRadar: 'Congestion Radar',
+        radarHint: 'Avg TTFT by 2h slot (hover for details)',
+        noRadarData: 'No TTFT samples in this range.',
+        viewCards: 'Cards',
+        viewTable: 'Table',
+        missCold: 'Cold',
+        missCompact: 'Compact',
+        missModel: 'Model',
+        missTtl: 'TTL',
+        missUpstream: 'Upstream',
+        colStep: 'Step',
+        colModel: 'Model',
+        colSpeed: 'Speed',
+        colTtft: 'TTFT',
+        colCtx: 'Context',
+        colCache: 'Cache',
+        colCost: 'Cost',
         avgLatency: 'Avg Step Latency',
         avgTtft: 'Avg TTFT',
         effectiveSpeed: 'Effective Speed',
@@ -1248,7 +1669,12 @@
     const initEl = document.getElementById('init-loading');
     if (initEl) initEl.textContent = t('loading');
 
-    let activeTab = 'session'; // 'session' | 'daily' | 'context'
+    let activeTab = 'monitor'; // 'monitor' | 'daily' | 'session'
+    let showFullContextFrame = false;
+    let lastContextReport = null;
+    let lastContextReportKey = '';
+    let contextReportInFlight = false;
+    let ttlTimerId = null;
     let selectionMode = 'all'; // 'all' | 'main' | 'subagents'
     let lastSessionData = null;
     const cardToggleState = new Map();
@@ -1259,6 +1685,8 @@
     let lastDailyHash = '';
     let lastDailyData = null;
     let dailyTrendMetric = 'costUsd';
+    let dailyRankTab = 'models'; // 'models' | 'sessions' | 'radar'
+    let sessionViewMode = 'cards'; // 'cards' | 'table'
     const dailyClientCache = new Map();
     let dailyAbortCtrl = null;
 
@@ -1378,16 +1806,16 @@
     function renderNavBarHtml() {
       return `
         <div class="nav-tabs" role="tablist">
-          <button type="button" class="nav-tab ${activeTab === 'session' ? 'active' : ''}" data-tab="session">${escapeHtml(t('navSession'))}</button>
+          <button type="button" class="nav-tab ${activeTab === 'monitor' ? 'active' : ''}" data-tab="monitor">${escapeHtml(t('navMonitor'))}</button>
           <button type="button" class="nav-tab ${activeTab === 'daily' ? 'active' : ''}" data-tab="daily">${escapeHtml(t('navDaily'))}</button>
-          <button type="button" class="nav-tab ${activeTab === 'context' ? 'active' : ''}" data-tab="context">${escapeHtml(t('navContext'))}</button>
+          <button type="button" class="nav-tab ${activeTab === 'session' ? 'active' : ''}" data-tab="session">${escapeHtml(t('navSession'))}</button>
         </div>
       `;
     }
 
     function syncUnifiedWrap() {
       $app.classList.remove('wrap-summary', 'wrap-steps', 'wrap-tokens', 'wrap-model-breakdown', 'hide-model-meta');
-      if (activeTab === 'context') return;
+      if (showFullContextFrame) return;
       if (activeTab === 'daily') {
         for (const el of $app.querySelectorAll('.step-model')) {
           if (el.scrollWidth > el.clientWidth + 1) {
@@ -1441,15 +1869,22 @@
     }
 
     function renderContextTab() {
+      showFullContextFrame = true;
       setContextLayout(true);
       const sp = new URLSearchParams(window.location.search);
       sp.set('theme', detectIsDark() ? 'dark' : 'light');
       sp.set('lang', LANG);
       $app.innerHTML = `
-        ${renderNavBarHtml()}
+        <div class="topbar" style="padding:0 14px;">
+          <button type="button" class="date-btn" id="btn-back-monitor">${escapeHtml(t('ctxBackMonitor'))}</button>
+        </div>
         <iframe id="ctx-frame" class="ctx-frame" src="/context.html?${escapeHtml(sp.toString())}"></iframe>
       `;
-      bindNavBar();
+      document.getElementById('btn-back-monitor')?.addEventListener('click', () => {
+        showFullContextFrame = false;
+        setContextLayout(false);
+        renderMonitor(lastSessionData);
+      });
       const frame = document.getElementById('ctx-frame');
       if (frame) {
         frame.addEventListener('load', () => {
@@ -1474,12 +1909,18 @@
           const next = btn.getAttribute('data-tab');
           if (!next || next === activeTab) return;
           activeTab = next;
-          if (activeTab === 'session') {
-            setContextLayout(false);
+          showFullContextFrame = false;
+          setContextLayout(false);
+          if (activeTab === 'monitor') {
             lastHash = '';
+            if (lastSessionData) renderMonitor(lastSessionData);
+            pollSession();
+            pollMonitorReport();
+          } else if (activeTab === 'session') {
+            lastHash = '';
+            if (lastSessionData) render(lastSessionData);
             pollSession();
           } else if (activeTab === 'daily') {
-            setContextLayout(false);
             lastDailyHash = '';
             const ck = `${dailyStartDate}..${dailyEndDate}`;
             if (dailyClientCache.has(ck)) {
@@ -1488,8 +1929,6 @@
               renderDaily(lastDailyData || { startDate: dailyStartDate, endDate: dailyEndDate, summary: null, models: [], trendBuckets: [] });
             }
             pollDaily();
-          } else if (activeTab === 'context') {
-            renderContextTab();
           }
         });
       });
@@ -1719,14 +2158,18 @@
         `;
       } else if (mode === 'daily') {
         const sessUnitHtml = t('sessUnit') ? `<span class="kpi-unit">${escapeHtml(t('sessUnit'))}</span>` : '';
+        const reqCount = fmtNum(m.stepCount || 0);
+        const missNum = Number(m.cacheMissCount) || 0;
+        const missCount = fmtNum(missNum);
+        const unit = escapeHtml(t('reqUnit'));
         middleCardsHtml = `
           <div class="card">
             <div class="kpi-label">${escapeHtml(t('sessionCount'))}</div>
             <div class="kpi-value">${fmtNum(m.sessionCount || 0)}${sessUnitHtml}</div>
           </div>
-          <div class="card">
-            <div class="kpi-label">${escapeHtml(t('requestCount'))}</div>
-            <div class="kpi-value">${fmtNum(m.stepCount || 0)}<span class="kpi-unit">${escapeHtml(t('reqUnit'))}</span></div>
+          <div class="card" title="${escapeHtml(t('requestMissTip'))}">
+            <div class="kpi-label">${escapeHtml(t('requestMissCount'))}</div>
+            <div class="kpi-value kpi-pair">${reqCount}<span class="kpi-unit">${unit}</span><span class="kpi-sep">/</span><span class="${missNum > 0 ? 'kpi-miss' : ''}">${missCount}</span><span class="kpi-unit">${unit}</span></div>
           </div>
         `;
       }
@@ -1909,8 +2352,44 @@
       return `<div class="step-detail">${blocks.join('')}</div>`;
     }
 
-    function renderRunBlockHtml(r, badgeText, cardKey, defaultExpanded) {
-      const reversedSteps = (r.steps || []).slice().reverse();
+    function annotateCacheMissReasons(chronoSteps) {
+      const map = new WeakMap();
+      for (let i = 0; i < chronoSteps.length; i += 1) {
+        const s = chronoSteps[i];
+        const isMiss = s.cacheReadTokens === 0 && s.inputTokens > 0;
+        if (!isMiss) continue;
+        const promptTok = (s.inputTokens || 0) + (s.cacheReadTokens || 0);
+        if (i === 0 || promptTok < 4096) {
+          map.set(s, { key: 'cold', label: t('missCold') });
+          continue;
+        }
+        const prev = chronoSteps[i - 1];
+        const curModel = s.baseModel || s.model || '';
+        const prevModel = prev.baseModel || prev.model || '';
+        if (s.isCheckpoint || prev.isCheckpoint) {
+          map.set(s, { key: 'compaction', label: t('missCompact') });
+          continue;
+        }
+        if (curModel && prevModel && curModel !== prevModel) {
+          map.set(s, { key: 'model_switch', label: t('missModel') });
+          continue;
+        }
+        const curMs = Date.parse(s.startTs || s.createdAt || '') || 0;
+        const prevMs = Date.parse(prev.startTs || prev.createdAt || '') || 0;
+        const ttlMs = resolveModelTtlMinutes(curModel) * 60_000;
+        if (curMs > 0 && prevMs > 0 && (curMs - prevMs) > ttlMs) {
+          map.set(s, { key: 'ttl_expired', label: t('missTtl') });
+          continue;
+        }
+        map.set(s, { key: 'upstream_miss', label: t('missUpstream') });
+      }
+      return map;
+    }
+
+    function renderRunBlockHtml(r, badgeText, cardKey, defaultExpanded, missReasonMap) {
+      const chronoSteps = r.steps || [];
+      const localMap = missReasonMap || annotateCacheMissReasons(chronoSteps);
+      const reversedSteps = chronoSteps.slice().reverse();
       const isExpanded = cardToggleState.has(cardKey) ? cardToggleState.get(cardKey) : defaultExpanded;
       const stepsHtml = isExpanded ? reversedSteps.map((s, revIdx) => {
         const stepKey = `${cardKey}:${s.stepIndex ?? revIdx}:${s.createdAt ?? revIdx}`;
@@ -1928,8 +2407,9 @@
         const isFullMiss = s.cacheReadTokens === 0 && s.inputTokens > 0;
         const isPartialMiss = !isFullMiss && hitPct < 50 && s.inputTokens > 0;
         const pillVariant = isFullMiss ? 'miss' : (isPartialMiss ? 'warn' : 'hit');
+        const missReason = isFullMiss ? localMap.get(s) : null;
         const pillText = isFullMiss
-          ? t('cacheMiss')
+          ? (missReason ? `${t('cacheMiss')} · ${missReason.label}` : t('cacheMiss'))
           : isPartialMiss
             ? t('cacheWarn', { pct: hitPct })
             : t('cacheHit', { pct: hitPct });
@@ -1974,6 +2454,11 @@
       ].join('');
       const badgeHtml = badgeText ? `<span class="agent-pill">${escapeHtml(badgeText)}</span>` : '';
 
+      const firstCtx = chronoSteps.length > 0 ? ((chronoSteps[0].inputTokens || 0) + (chronoSteps[0].cacheReadTokens || 0)) : 0;
+      const lastCtx = chronoSteps.length > 0 ? ((chronoSteps[chronoSteps.length - 1].inputTokens || 0) + (chronoSteps[chronoSteps.length - 1].cacheReadTokens || 0)) : 0;
+      const deltaCtx = lastCtx - firstCtx;
+      const deltaHtml = deltaCtx > 0 ? `<span class="delta-pill">+${escapeHtml(fmtNum(deltaCtx))}</span>` : '';
+
       const caret = isExpanded ? '▾' : '▸';
 
       return `
@@ -1984,7 +2469,7 @@
                 ${badgeHtml}
                 <div class="run-block-title" title="${escapeHtml(title)}">${escapeHtml(title)}</div>
               </div>
-              <span class="run-block-idx">${escapeHtml(t('stepsCount', { n: r.stepCount }))} ${caret}</span>
+              <span class="run-block-idx">${deltaHtml}${escapeHtml(t('stepsCount', { n: r.stepCount }))} ${caret}</span>
             </div>
             <div class="run-block-summary">
               <div class="run-block-perf">
@@ -1998,6 +2483,311 @@
           ${isExpanded ? `<div class="step-list">${stepsHtml}</div>` : ''}
         </div>
       `;
+    }
+
+    function resolveModelTtlMinutes(modelName) {
+      const m = String(modelName || '').toLowerCase();
+      if (m.includes('neon')) return 60;
+      if (m.includes('hydrogen')) return 25;
+      if (m.includes('claude')) return 5;
+      return 30;
+    }
+
+    function fmtCountdownSec(totalSec) {
+      const s = Math.max(0, Math.floor(totalSec));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${m}m ${String(rem).padStart(2, '0')}s`;
+    }
+
+    function getLatestMainStep(data) {
+      const runs = data?.runs || [];
+      for (let i = runs.length - 1; i >= 0; i -= 1) {
+        const steps = runs[i]?.steps || [];
+        for (let j = steps.length - 1; j >= 0; j -= 1) {
+          const st = steps[j];
+          if (!st.isCheckpoint) return st;
+        }
+      }
+      return null;
+    }
+
+    const CTX_CAT_COLORS = {
+      tool_results: '#10b981',
+      tool_outputs: '#10b981',
+      tools: '#f59e0b',
+      system_tools: '#f59e0b',
+      model_responses: '#3b82f6',
+      assistant: '#3b82f6',
+      system_prompt: '#64748b',
+      user_rules: '#ef4444',
+      rules: '#ef4444',
+      checkpoint: '#eab308',
+      skills: '#22c55e',
+      subagents: '#06b6d4',
+      user_messages: '#8b5cf6',
+      user_input: '#8b5cf6',
+      mcp: '#ec4899',
+      mcp_tools: '#ec4899',
+      knowledge: '#14b8a6',
+      artifacts: '#a855f7',
+    };
+
+    function buildCatTooltip(key, report) {
+      const k = String(key || '').toLowerCase();
+      if (k.includes('skill') && Array.isArray(report?.skill_files) && report.skill_files.length) {
+        return report.skill_files.map(f => `${f.path.split('/').slice(-2).join('/')}: ${fmtNum(f.tokens)}`).join('\n');
+      }
+      if ((k.includes('rule') || k.includes('system')) && Array.isArray(report?.system_files) && report.system_files.length) {
+        return report.system_files.map(f => f.path).join('\n');
+      }
+      if (k.includes('knowledge') && Array.isArray(report?.knowledge_files) && report.knowledge_files.length) {
+        return report.knowledge_files.map(f => `${f.path.split('/').pop()}: ${fmtNum(f.tokens)}`).join('\n');
+      }
+      if (k.includes('artifact') && Array.isArray(report?.artifact_files) && report.artifact_files.length) {
+        return report.artifact_files.map(f => `${f.path.split('/').pop()}: ${fmtNum(f.tokens)}`).join('\n');
+      }
+      return '';
+    }
+
+    function renderContextWindowCardHtml(sessionData, report) {
+      if (!report || report.error) {
+        return `
+          <div class="ctx-card">
+            <div class="ctx-card-head">
+              <div class="ctx-card-title">${escapeHtml(t('ctxWindowTitle'))}</div>
+              <button type="button" class="ctx-detail-btn" id="btn-full-ctx">${escapeHtml(t('ctxFullReport'))}</button>
+            </div>
+            <div class="kpi-sub">${escapeHtml(t('ctxLoading'))}</div>
+          </div>
+        `;
+      }
+
+      const latestStep = getLatestMainStep(sessionData);
+      const realPrompt = latestStep ? ((latestStep.inputTokens || 0) + (latestStep.cacheReadTokens || 0)) : 0;
+      const rawUsed = Number(report.used_tokens || 0);
+      const limit = Number(report.limit_tokens || 0);
+      const needCalibrate = realPrompt > 0 && rawUsed > 0 && Math.abs(realPrompt - rawUsed) / realPrompt > 0.08;
+      const scale = needCalibrate ? (realPrompt / rawUsed) : 1;
+      const usedTokens = needCalibrate ? realPrompt : rawUsed;
+      const usedPct = limit > 0 ? Math.min(100, (usedTokens / limit) * 100) : Number(report.used_pct || 0);
+
+      const rawCats = Array.isArray(report.categories) ? report.categories : [];
+      const cats = rawCats
+        .map((c, idx) => {
+          const val = Math.round((c.tokens || 0) * scale);
+          const color = CTX_CAT_COLORS[c.key] || ['#3b82f6', '#10b981', '#8b5cf6', '#f59e0b', '#ef4444', '#06b6d4'][idx % 6];
+          return { ...c, scaledTokens: val, color, tip: buildCatTooltip(c.key, report) };
+        })
+        .filter(c => c.scaledTokens > 0)
+        .sort((a, b) => b.scaledTokens - a.scaledTokens);
+
+      const segDenom = limit > 0 ? limit : Math.max(1, usedTokens);
+      const segsHtml = cats.map(c => {
+        const w = Math.max(0.5, (c.scaledTokens / segDenom) * 100);
+        return `<div class="ctx-seg" style="width:${w.toFixed(2)}%;background:${c.color}" title="${escapeHtml(c.name)}: ${escapeHtml(fmtNum(c.scaledTokens))}"></div>`;
+      }).join('');
+
+      const itemsHtml = cats.slice(0, 10).map(c => `
+        <div class="ctx-cat-item"${c.tip ? ` title="${escapeHtml(c.tip)}"` : ''}>
+          <div class="ctx-cat-left">
+            <span class="ctx-cat-dot" style="background:${c.color}"></span>
+            <span class="ctx-cat-name">${escapeHtml(c.name)}</span>
+          </div>
+          <span class="ctx-cat-val">${escapeHtml(fmtNum(c.scaledTokens))}</span>
+        </div>
+      `).join('');
+
+      return `
+        <div class="ctx-card">
+          <div class="ctx-card-head">
+            <div class="ctx-card-title">
+              <span>${escapeHtml(t('ctxWindowTitle'))}</span>
+              ${report.model ? `<span class="ctx-model-pill">${escapeHtml(report.model)}</span>` : ''}
+              ${needCalibrate ? `<span class="ctx-calibrated-pill">${escapeHtml(t('ctxCalibrated'))}</span>` : ''}
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="ctx-usage-num">${escapeHtml(fmtNum(usedTokens))} / ${escapeHtml(fmtNum(limit))} (${usedPct.toFixed(1)}%)</span>
+              <button type="button" class="ctx-detail-btn" id="btn-full-ctx">${escapeHtml(t('ctxFullReport'))}</button>
+            </div>
+          </div>
+          <div class="ctx-seg-bar">${segsHtml}</div>
+          <div class="ctx-cat-grid">${itemsHtml}</div>
+        </div>
+      `;
+    }
+
+    function updateTtlBarDom() {
+      const bar = document.getElementById('monitor-ttl-bar');
+      const txt = document.getElementById('monitor-ttl-text');
+      if (!bar || !txt) return;
+      const anchorMs = Number(bar.getAttribute('data-anchor-ms') || 0);
+      const ttlMin = Number(bar.getAttribute('data-ttl-min') || 30);
+      const modelName = bar.getAttribute('data-model') || '';
+      if (!anchorMs) return;
+      const remSec = (anchorMs + ttlMin * 60_000 - Date.now()) / 1000;
+      bar.classList.remove('warn', 'expired');
+      if (remSec <= 0) {
+        bar.classList.add('expired');
+        txt.textContent = t('ttlExpired', { model: modelName, ttl: ttlMin });
+      } else {
+        if (remSec < 300) bar.classList.add('warn');
+        txt.textContent = t('ttlRemaining', { time: fmtCountdownSec(remSec), model: modelName, ttl: ttlMin });
+      }
+    }
+
+    function renderMonitor(data) {
+      lastSessionData = data;
+      if (showFullContextFrame) return;
+      if (ttlTimerId) {
+        clearInterval(ttlTimerId);
+        ttlTimerId = null;
+      }
+      if (!data || !data.found || !data.runs || data.runs.length === 0) {
+        $app.innerHTML = `${renderNavBarHtml()}<div class="empty">${escapeHtml(t('noCalls'))}</div>`;
+        bindNavBar();
+        return;
+      }
+
+      const m = data.combinedSummary || data.summary || {};
+      const latestStep = getLatestMainStep(data);
+      const latestTpsVal = latestStep?.pureOutputTps ?? latestStep?.effectiveTps ?? m.effectiveTps;
+      const latestTpsStr = latestTpsVal !== null && latestTpsVal !== undefined ? `${latestTpsVal} t/s` : '—';
+      const avgTpsStr = m.effectiveTps !== null && m.effectiveTps !== undefined ? `${m.effectiveTps} t/s` : '—';
+      const latestTtftStr = latestStep?.ttftMs !== null && latestStep?.ttftMs !== undefined ? fmtMs(latestStep.ttftMs) : (m.avgTtftMs !== null && m.avgTtftMs !== undefined ? fmtMs(m.avgTtftMs) : '—');
+      const avgTtftStr = m.avgTtftMs !== null && m.avgTtftMs !== undefined ? fmtMs(m.avgTtftMs) : '—';
+      const totalReqs = m.stepCount ?? 0;
+      const missReqs = m.cacheMissCount ?? 0;
+      const costStr = m.costUsd !== null && m.costUsd !== undefined ? fmtCost(m.costUsd) : '—';
+      let savedUsdSum = 0;
+      for (const r of (data.runs || [])) {
+        for (const s of (r.steps || [])) {
+          if (typeof s.cacheSavedUsd === 'number') savedUsdSum += s.cacheSavedUsd;
+        }
+      }
+      for (const c of (data.children || [])) {
+        for (const s of (c.steps || [])) {
+          if (typeof s.cacheSavedUsd === 'number') savedUsdSum += s.cacheSavedUsd;
+        }
+      }
+
+      const anchorIso = latestStep?.startTs || latestStep?.ts || '';
+      const anchorMs = anchorIso ? Date.parse(anchorIso) : 0;
+      const anchorModel = latestStep?.displayName || latestStep?.baseModel || latestStep?.model || 'Model';
+      const ttlMin = resolveModelTtlMinutes(anchorModel);
+
+      const latestRun = data.runs[data.runs.length - 1];
+      const children = data.children || [];
+      const runningCount = (data.isRunning ? 1 : 0) + children.filter(c => c.isRunning).length;
+
+      const subRowsHtml = children.slice(0, 4).map(c => `
+        <div class="live-sub-row">
+          <div class="live-sub-name">
+            <span class="agent-pill">${escapeHtml(t('subagentTag'))}</span>
+            <span>${escapeHtml(c.title || c.conversationId.slice(0, 8))}</span>
+          </div>
+          <span style="font-family:var(--rt-mono);flex-shrink:0;">${escapeHtml(c.isRunning ? t('running') : t('stepsCount', { n: c.stepCount }))}</span>
+        </div>
+      `).join('');
+
+      $app.innerHTML = `
+        ${renderNavBarHtml()}
+        <div class="kpis">
+          <div class="kpi">
+            <div class="kpi-label">${escapeHtml(t('latestSpeed'))}</div>
+            <div class="kpi-val accent-green">${escapeHtml(latestTpsStr)}</div>
+            <div class="kpi-sub">${escapeHtml(t('avgSub', { val: avgTpsStr }))}</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">${escapeHtml(t('latestTtft'))}</div>
+            <div class="kpi-val">${escapeHtml(latestTtftStr)}</div>
+            <div class="kpi-sub">${escapeHtml(t('avgSub', { val: avgTtftStr }))}</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">${escapeHtml(t('requestMissCount'))}</div>
+            <div class="kpi-val kpi-pair"><span>${totalReqs}${escapeHtml(t('reqUnit'))}</span><span class="kpi-sep">/</span><span class="kpi-miss">${missReqs}${escapeHtml(t('reqUnit'))}</span></div>
+            <div class="kpi-sub">${escapeHtml(t('hitRateSub', { pct: m.cacheHitRate ?? 0 }))}</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">${escapeHtml(t('estCost'))}</div>
+            <div class="kpi-val">${escapeHtml(costStr)}</div>
+            <div class="kpi-sub">${escapeHtml(savedUsdSum > 0 ? t('savedSub', { val: fmtCost(savedUsdSum) }) : `${t('tokTotal')} ${fmtNum(m.totalTokens || 0)}`)}</div>
+          </div>
+        </div>
+        ${anchorMs > 0 ? `
+          <div class="ttl-bar" id="monitor-ttl-bar" data-anchor-ms="${anchorMs}" data-ttl-min="${ttlMin}" data-model="${escapeHtml(anchorModel)}">
+            <div class="ttl-info">
+              <span class="ttl-dot"></span>
+              <span class="ttl-text" id="monitor-ttl-text"></span>
+            </div>
+            <button type="button" class="ttl-copy-btn" id="btn-copy-compact">${escapeHtml(t('ttlCopyCompact'))}</button>
+          </div>
+        ` : ''}
+        ${renderContextWindowCardHtml(data, lastContextReport)}
+        <div class="live-card" id="monitor-jump-details">
+          <div class="live-card-head">
+            <span>${escapeHtml(t('liveTaskTitle'))}${runningCount > 0 ? ` · ${escapeHtml(t('running'))}` : ''}</span>
+            <span style="font-size:11px;color:var(--rt-c-in);font-weight:500;">${escapeHtml(t('viewAllDetails'))}</span>
+          </div>
+          <div class="live-prompt" title="${escapeHtml(latestRun?.prompt || '')}">${escapeHtml(latestRun?.prompt || t('runFallback', { n: latestRun?.runIndex || 1 }))}</div>
+          <div class="live-sub-row">
+            <span>${escapeHtml(t('stepsCount', { n: latestRun?.stepCount || 0 }))} · ${escapeHtml(fmtNum(latestRun?.totalTokens || 0))} tok</span>
+            <span style="font-family:var(--rt-mono);">${escapeHtml(latestRun?.costUsd != null ? fmtCost(latestRun.costUsd) : '')}</span>
+          </div>
+          ${subRowsHtml}
+        </div>
+      `;
+
+      bindNavBar();
+      if (anchorMs > 0) {
+        updateTtlBarDom();
+        ttlTimerId = setInterval(updateTtlBarDom, 1000);
+      }
+      document.getElementById('btn-copy-compact')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const btn = e.currentTarget;
+        navigator.clipboard?.writeText('/compact').then(() => {
+          btn.textContent = t('ttlCopied');
+          setTimeout(() => { btn.textContent = t('ttlCopyCompact'); }, 1500);
+        }).catch(() => {});
+      });
+      document.getElementById('btn-full-ctx')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        renderContextTab();
+      });
+      document.getElementById('monitor-jump-details')?.addEventListener('click', () => {
+        activeTab = 'session';
+        lastHash = '';
+        render(data);
+        pollSession();
+      });
+      syncUnifiedWrap();
+    }
+
+    async function pollMonitorReport(force = false) {
+      if (activeTab !== 'monitor' || showFullContextFrame || contextReportInFlight) return;
+      const convId = getConversationId() || lastSessionData?.conversationId || '';
+      const latest = lastSessionData?.runs?.[lastSessionData.runs.length - 1];
+      const key = `${convId}:${lastSessionData?.runs?.length || 0}:${latest?.stepCount || 0}`;
+      if (!force && lastContextReport && key === lastContextReportKey) return;
+      contextReportInFlight = true;
+      try {
+        const res = await fetch('/api/report', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ conversationId: convId }),
+        });
+        const rep = await res.json();
+        lastContextReport = rep;
+        lastContextReportKey = key;
+        if (activeTab === 'monitor' && !showFullContextFrame && lastSessionData) {
+          renderMonitor(lastSessionData);
+        }
+      } catch {
+        // 忽略短暂错误
+      } finally {
+        contextReportInFlight = false;
+      }
     }
 
     function render(data) {
@@ -2029,9 +2819,13 @@
         `<option value="subagents" ${selectionMode === 'subagents' ? 'selected' : ''}>${escapeHtml(t('optSub', { subs: children.length }))}</option>`,
       ].join('');
 
+      const mainAllSteps = runs.flatMap(r => r.steps || []);
+      const mainMissMap = annotateCacheMissReasons(mainAllSteps);
+
       const renderChildCard = (c, defaultExpanded) => {
         const tag = c.kind === 'swarm' ? 'Swarm' : t('subagentTag');
         const allChildSteps = c.runs.flatMap(r => r.steps);
+        const childMissMap = annotateCacheMissReasons(allChildSteps);
         const rawPreview = c.runs[0]?.promptPreview || '';
         const meaningfulPreview = rawPreview && rawPreview !== 'Initial run' ? rawPreview : '';
         const meaningfulLabel = c.label && c.label !== 'subagent' ? c.label : '';
@@ -2048,17 +2842,69 @@
           costUsd: c.summary.costUsd,
           steps: allChildSteps,
         };
-        return renderRunBlockHtml(mergedChildRun, tag, `child-${c.conversationId}`, defaultExpanded);
+        return renderRunBlockHtml(mergedChildRun, tag, `child-${c.conversationId}`, defaultExpanded, childMissMap);
+      };
+
+      const renderStepTableHtml = (stepsChrono) => {
+        if (!stepsChrono.length) return `<div class="empty">${escapeHtml(t('noCalls'))}</div>`;
+        const missMap = annotateCacheMissReasons(stepsChrono);
+        const rev = stepsChrono.slice().reverse();
+        const rowsHtml = rev.map((s, idx) => {
+          const stepKey = `tbl:${s.stepIndex ?? idx}:${s.createdAt ?? idx}`;
+          const isOpen = expandedStepKeys.has(stepKey);
+          const ctxTok = (s.inputTokens || 0) + (s.cacheReadTokens || 0);
+          const cacheDenom = ctxTok;
+          const hitPct = cacheDenom > 0 ? Math.round((s.cacheReadTokens / cacheDenom) * 100) : 0;
+          const isMiss = s.cacheReadTokens === 0 && s.inputTokens > 0;
+          const reason = isMiss ? missMap.get(s) : null;
+          const cacheCell = isMiss
+            ? `<span class="cache-pill miss">${escapeHtml(reason ? `${t('cacheMiss')}·${reason.label}` : t('cacheMiss'))}</span>`
+            : `<span class="cache-pill ${hitPct < 50 ? 'warn' : 'hit'}">${hitPct}%</span>`;
+          const stepNo = s.stepIndex != null ? `#${s.stepIndex}` : `#${stepsChrono.length - idx}`;
+          const tpsVal = s.tps != null ? `${s.tps}` : '—';
+          const ttftVal = s.ttftMs != null ? fmtMsPlain(s.ttftMs) : '—';
+          const costVal = fmtUsdInline(s.costUsd) || '—';
+          return `
+            <tr class="tbl-row" data-step-key="${escapeHtml(stepKey)}">
+              <td>${escapeHtml(stepNo)}</td>
+              <td title="${escapeHtml(s.model)}">${escapeHtml(s.displayName || s.baseModel || s.model)}</td>
+              <td style="color:var(--rt-c-out)">${escapeHtml(tpsVal)}</td>
+              <td>${escapeHtml(ttftVal)}</td>
+              <td>${escapeHtml(fmtNum(ctxTok))}</td>
+              <td>${cacheCell}</td>
+              <td>${escapeHtml(costVal)}</td>
+            </tr>
+            ${isOpen ? `<tr class="tbl-detail-row"><td colspan="7">${renderStepDetailHtml(s)}</td></tr>` : ''}
+          `;
+        }).join('');
+        return `
+          <div class="step-table-wrap">
+            <table class="step-tbl">
+              <thead>
+                <tr>
+                  <th>${escapeHtml(t('colStep'))}</th>
+                  <th>${escapeHtml(t('colModel'))}</th>
+                  <th>${escapeHtml(t('colSpeed'))}</th>
+                  <th>${escapeHtml(t('colTtft'))}</th>
+                  <th>${escapeHtml(t('colCtx'))}</th>
+                  <th>${escapeHtml(t('colCache'))}</th>
+                  <th>${escapeHtml(t('colCost'))}</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
       };
 
       const reversedRuns = runs.slice().reverse();
       let listBlocksHtml = '';
       let chartSteps = [];
       if (selectionMode === 'all') {
-        const mainHtml = reversedRuns.map((r, i) => renderRunBlockHtml(r, '', `main-${r.runIndex}`, i < 1)).join('');
+        const mainHtml = reversedRuns.map((r, i) => renderRunBlockHtml(r, '', `main-${r.runIndex}`, i < 1, mainMissMap)).join('');
         const childHtml = children.map((c, i) => renderChildCard(c, reversedRuns.length + i < 1)).join('');
         listBlocksHtml = mainHtml + childHtml;
-        const mainSteps = runs.flatMap(r => r.steps || []);
+        const mainSteps = mainAllSteps;
         const subSteps = children.flatMap(c => (c.runs || []).flatMap(r => r.steps || []));
         const toStepTimeMs = (s) => {
           const raw = s.startedAt ?? s.createdAt;
@@ -2079,13 +2925,17 @@
             })
           : mainSteps;
       } else if (selectionMode === 'main') {
-        listBlocksHtml = reversedRuns.map((r, i) => renderRunBlockHtml(r, '', `main-${r.runIndex}`, i < 1)).join('');
-        chartSteps = runs.flatMap(r => r.steps || []);
+        listBlocksHtml = reversedRuns.map((r, i) => renderRunBlockHtml(r, '', `main-${r.runIndex}`, i < 1, mainMissMap)).join('');
+        chartSteps = mainAllSteps;
       } else if (selectionMode === 'subagents') {
         listBlocksHtml = children.length > 0
           ? children.map((c, i) => renderChildCard(c, i < 1)).join('')
           : `<div class="empty">${escapeHtml(t('noSubagents'))}</div>`;
         chartSteps = children.flatMap(c => (c.runs || []).flatMap(r => r.steps || []));
+      }
+
+      if (sessionViewMode === 'table') {
+        listBlocksHtml = renderStepTableHtml(chartSteps);
       }
 
       const timingNotice = run.stepCount > 0 && run.timedSteps === 0
@@ -2097,6 +2947,10 @@
 
         <div class="topbar">
           <select id="run-select" class="run-select">${optionsHtml}</select>
+          <div class="view-toggle">
+            <button type="button" class="view-toggle-btn ${sessionViewMode === 'cards' ? 'active' : ''}" data-view-mode="cards">${escapeHtml(t('viewCards'))}</button>
+            <button type="button" class="view-toggle-btn ${sessionViewMode === 'table' ? 'active' : ''}" data-view-mode="table">${escapeHtml(t('viewTable'))}</button>
+          </div>
           <span class="badge ${run.isRunning ? 'live' : ''}">
             <span class="dot"></span>
             ${escapeHtml(run.isRunning ? t('running') : t('done'))}
@@ -2111,6 +2965,24 @@
       `;
 
       bindNavBar();
+      document.querySelectorAll('.view-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.getAttribute('data-view-mode');
+          if (!mode || mode === sessionViewMode) return;
+          sessionViewMode = mode;
+          if (lastSessionData) render(lastSessionData);
+        });
+      });
+      document.querySelectorAll('.tbl-row').forEach(rowEl => {
+        rowEl.addEventListener('click', () => {
+          if (window.getSelection && window.getSelection().toString()) return;
+          const key = rowEl.getAttribute('data-step-key');
+          if (!key) return;
+          if (expandedStepKeys.has(key)) expandedStepKeys.delete(key);
+          else expandedStepKeys.add(key);
+          if (lastSessionData) render(lastSessionData);
+        });
+      });
       document.querySelectorAll('.run-block-head.clickable').forEach(head => {
         head.addEventListener('click', () => {
           const key = head.getAttribute('data-card-key');
@@ -2352,16 +3224,14 @@
       const models = data?.models || [];
       const rangeLabel = dailyStartDate === dailyEndDate ? dailyEndDate : `${dailyStartDate} ~ ${dailyEndDate}`;
 
-      const modelsHtml = models.length === 0
-        ? `<div class="empty">${escapeHtml(t('noDailyCalls', { date: rangeLabel }))}</div>`
-        : `
-          <div class="card steps-card">
-            <div class="run-block-head">
-              <div class="run-block-top">
-                <div class="run-block-title">${escapeHtml(t('modelsTitle', { n: models.length }))}</div>
-                <span class="run-block-idx">${escapeHtml(t('dailySummary', { sess: s.sessionCount, steps: s.stepCount }))}</span>
-              </div>
-            </div>
+      const sessionsList = Array.isArray(data?.sessions) ? data.sessions : [];
+      const radarList = Array.isArray(data?.congestionRadar) ? data.congestionRadar : [];
+
+      let rankBodyHtml = '';
+      if (dailyRankTab === 'models') {
+        rankBodyHtml = models.length === 0
+          ? `<div class="empty">${escapeHtml(t('noDailyCalls', { date: rangeLabel }))}</div>`
+          : `
             <div class="step-list">
               ${models.map(m => {
                 const lat = m.avgLatencyMs !== null ? fmtMsPlain(m.avgLatencyMs) : '—';
@@ -2401,8 +3271,79 @@
                 `;
               }).join('')}
             </div>
+          `;
+      } else if (dailyRankTab === 'sessions') {
+        rankBodyHtml = sessionsList.length === 0
+          ? `<div class="empty">${escapeHtml(t('noDailyCalls', { date: rangeLabel }))}</div>`
+          : `
+            <div class="step-list">
+              ${sessionsList.map(sess => {
+                const costStr = fmtUsdInline(sess.costUsd);
+                const missNum = sess.cacheMissCount || 0;
+                const hitStr = `${Math.round(sess.cacheHitRate || 0)}%`;
+                return `
+                  <div class="step-row">
+                    <div class="step-top">
+                      <div class="step-title">
+                        <span class="step-model" title="${escapeHtml(sess.title)}">${escapeHtml(sess.title)}</span>
+                        <span class="step-idx">${escapeHtml(t('stepsCount', { n: sess.stepCount }))}</span>
+                      </div>
+                      <span class="cache-pill ${missNum > 0 ? 'warn' : 'hit'}">${escapeHtml(hitStr)}</span>
+                    </div>
+                    <div class="step-bottom">
+                      <div class="step-perf-group">
+                        ${costStr ? `<span class="step-cost">${escapeHtml(costStr)}</span>` : ''}
+                        <span class="step-lat">${fmtNum(sess.totalTokens)} tok</span>
+                        ${missNum > 0 ? `<span class="kpi-miss" style="font-size:11px;">${missNum}${escapeHtml(t('reqUnit'))} miss</span>` : ''}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+      } else {
+        rankBodyHtml = radarList.length === 0
+          ? `<div class="empty">${escapeHtml(t('noRadarData'))}</div>`
+          : `
+            <div style="padding:6px 12px 2px;font-size:10px;color:var(--rt-muted);">${escapeHtml(t('radarHint'))}</div>
+            ${radarList.map(rm => `
+              <div class="radar-row">
+                <div class="radar-head">
+                  <span>${escapeHtml(rm.displayName || rm.model)}</span>
+                </div>
+                <div class="radar-cells">
+                  ${rm.slots.map(sl => {
+                    let cls = '';
+                    if (sl.avgTtftMs !== null) {
+                      if (sl.avgTtftMs < 2000) cls = 'fast';
+                      else if (sl.avgTtftMs < 5000) cls = 'mid';
+                      else if (sl.avgTtftMs < 10000) cls = 'slow';
+                      else cls = 'hot';
+                    }
+                    const tip = sl.stepCount > 0
+                      ? `${sl.label}: ${sl.stepCount}${t('reqUnit')} · TTFT ${sl.avgTtftMs !== null ? fmtMsPlain(sl.avgTtftMs) : '—'} · Miss ${sl.missRate}%`
+                      : `${sl.label}: 0`;
+                    return `<div class="radar-cell ${cls}" title="${escapeHtml(tip)}">${sl.label.slice(0, 2)}</div>`;
+                  }).join('')}
+                </div>
+              </div>
+            `).join('')}
+          `;
+      }
+
+      const modelsHtml = `
+        <div class="card steps-card">
+          <div class="run-block-head" style="padding-bottom:6px;">
+            <div class="sub-tabs" style="margin-bottom:4px;">
+              <button type="button" class="sub-tab ${dailyRankTab === 'models' ? 'active' : ''}" data-rank-tab="models">${escapeHtml(t('rankModels'))} (${models.length})</button>
+              <button type="button" class="sub-tab ${dailyRankTab === 'sessions' ? 'active' : ''}" data-rank-tab="sessions">${escapeHtml(t('rankSessions'))} (${sessionsList.length})</button>
+              <button type="button" class="sub-tab ${dailyRankTab === 'radar' ? 'active' : ''}" data-rank-tab="radar">${escapeHtml(t('rankRadar'))}</button>
+            </div>
           </div>
-        `;
+          ${rankBodyHtml}
+        </div>
+      `;
 
       const today = todayDateStr();
       dailyEndDate = clampDateToToday(dailyEndDate);
@@ -2468,6 +3409,14 @@
 
       bindNavBar();
       bindDailyTrendEvents(data);
+      document.querySelectorAll('.sub-tab[data-rank-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.getAttribute('data-rank-tab');
+          if (!next || next === dailyRankTab) return;
+          dailyRankTab = next;
+          renderDaily(data);
+        });
+      });
       document.getElementById('date-start')?.addEventListener('change', (e) => {
         if (e.target.value) switchDailyRange(e.target.value, dailyEndDate);
       });
@@ -2506,7 +3455,7 @@
     }
 
     async function pollSession() {
-      if (activeTab !== 'session') return;
+      if (activeTab !== 'session' && activeTab !== 'monitor') return;
       try {
         const convId = getConversationId();
         const url = convId
@@ -2514,12 +3463,19 @@
           : '/api/telemetry';
         const res = await fetch(url);
         const data = await res.json();
-        if (activeTab !== 'session') return;
+        if (activeTab !== 'session' && activeTab !== 'monitor') return;
         const latest = data.runs?.[data.runs.length - 1];
-        const hash = `${data.updatedAt}:${selectionMode}:${data.runs?.length || 0}:${latest?.stepCount || 0}:${latest?.outputTokens || 0}:${latest?.avgLatencyMs ?? ''}:${latest?.avgTtftMs ?? ''}:${data.children?.length || 0}:${data.combinedSummary?.totalTokens || 0}:${data.combinedSummary?.avgTtftMs ?? ''}:${data.isRunning ? 1 : 0}`;
+        const hash = `${activeTab}:${data.updatedAt}:${selectionMode}:${data.runs?.length || 0}:${latest?.stepCount || 0}:${latest?.outputTokens || 0}:${latest?.avgLatencyMs ?? ''}:${latest?.avgTtftMs ?? ''}:${data.children?.length || 0}:${data.combinedSummary?.totalTokens || 0}:${data.combinedSummary?.avgTtftMs ?? ''}:${data.isRunning ? 1 : 0}`;
         if (hash !== lastHash) {
           lastHash = hash;
-          render(data);
+          if (activeTab === 'monitor') {
+            renderMonitor(data);
+            pollMonitorReport();
+          } else {
+            render(data);
+          }
+        } else if (activeTab === 'monitor' && !lastContextReport) {
+          pollMonitorReport();
         }
       } catch {
         // 忽略短暂轮询异常
@@ -2590,9 +3546,9 @@
           if (typeof ev?.version === 'number') eventVersion = ev.version;
           if (!document.hidden) {
             if (ev?.changed) {
-              if (activeTab === 'session') await pollSession();
+              if (activeTab === 'session' || activeTab === 'monitor') await pollSession();
               else if (activeTab === 'daily' && dailyEndDate >= todayDateStr()) await pollDaily();
-            } else if (activeTab === 'session' && lastSessionData?.isRunning) {
+            } else if ((activeTab === 'session' || activeTab === 'monitor') && lastSessionData?.isRunning) {
               // 运行中遇到 25s 心跳时做一次兜底同步，静止会话完全不刷
               await pollSession();
             }
@@ -2626,7 +3582,7 @@
         stopEventLoop();
         return;
       }
-      if (activeTab === 'session') pollSession();
+      if (activeTab === 'session' || activeTab === 'monitor') pollSession();
       else if (activeTab === 'daily') pollDaily();
       startEventLoop();
     });

@@ -27,7 +27,7 @@ const ID_RE = /^[0-9a-f-]{8,}$/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const DATA_DIR = process.env.ANTIGRAVITY_EXECUTABLE_DATA_DIR || join(__dirname, '.data');
 const MODEL_MAP_PATH = join(DATA_DIR, 'antigravity-model-map.json');
-const DAILY_BUCKETS_CACHE_PATH = join(DATA_DIR, 'daily-buckets-v2.json');
+const DAILY_BUCKETS_CACHE_PATH = join(DATA_DIR, 'daily-buckets-v3.json');
 const QUOTA_CACHE_PATH = join(DATA_DIR, 'gemini-quota-cache.json');
 const MAX_TRAJECTORY_BYTES = 32 * 1024 * 1024;
 
@@ -773,20 +773,24 @@ function finalizeMetrics(acc, sessionCount) {
     ? Number(((acc.cacheReadTokens / cacheDenom) * 100).toFixed(1))
     : 0;
   const avgLatencyMs = acc.timedSteps > 0 ? Math.round(acc.timedMs / acc.timedSteps) : null;
+  const avgTtftMs = acc.ttftSteps > 0 ? Math.round(acc.ttftSumMs / acc.ttftSteps) : null;
   const effectiveTps = acc.timedMs > 0
     ? Number(((acc.timedOutputTokens / acc.timedMs) * 1000).toFixed(1))
     : null;
   return {
     sessionCount,
     stepCount: acc.stepCount,
+    cacheMissCount: acc.cacheMissCount || 0,
     timedSteps: acc.timedSteps,
     avgLatencyMs,
+    avgTtftMs,
     effectiveTps,
     inputTokens: acc.inputTokens,
     outputTokens: acc.outputTokens,
     cacheReadTokens: acc.cacheReadTokens,
     totalTokens,
     cacheHitRate,
+    cacheSavedUsd: acc.cacheSavedUsd || 0,
     costUsd: acc.hasPricedStep ? acc.costUsd : null,
   };
 }
@@ -794,12 +798,16 @@ function finalizeMetrics(acc, sessionCount) {
 function createDailyAcc() {
   return {
     stepCount: 0,
+    cacheMissCount: 0,
     timedSteps: 0,
     timedMs: 0,
     timedOutputTokens: 0,
+    ttftSteps: 0,
+    ttftSumMs: 0,
     inputTokens: 0,
     outputTokens: 0,
     cacheReadTokens: 0,
+    cacheSavedUsd: 0,
     costUsd: 0,
     hasPricedStep: false,
   };
@@ -807,12 +815,16 @@ function createDailyAcc() {
 
 function mergeMetricInto(target, src) {
   target.stepCount += src.stepCount || 0;
+  target.cacheMissCount += src.cacheMissCount || 0;
   target.timedSteps += src.timedSteps || 0;
   target.timedMs += src.timedMs || 0;
   target.timedOutputTokens += src.timedOutputTokens || 0;
+  target.ttftSteps += src.ttftSteps || 0;
+  target.ttftSumMs += src.ttftSumMs || 0;
   target.inputTokens += src.inputTokens || 0;
   target.outputTokens += src.outputTokens || 0;
   target.cacheReadTokens += src.cacheReadTokens || 0;
+  target.cacheSavedUsd += src.cacheSavedUsd || 0;
   if (src.hasPricedStep) {
     target.costUsd += src.costUsd || 0;
     target.hasPricedStep = true;
@@ -996,8 +1008,10 @@ function buildDayCacheEntries(dateKeys, bucketResults, today) {
       ts: Date.now(),
       totalAcc: createDailyAcc(),
       sessionIds: new Set(),
+      sessions: new Map(),
       models: new Map(),
       slots2h: new Map(),
+      modelSlots2h: new Map(),
     });
   }
   const availableDatesSet = new Set();
@@ -1010,11 +1024,21 @@ function buildDayCacheEntries(dateKeys, bucketResults, today) {
       const dayBucket = buckets[d];
       const dayModels = dayBucket.models || dayBucket;
       const daySlots2h = dayBucket.slots2h || null;
+      const dayModelSlots2h = dayBucket.modelSlots2h || null;
       const entry = perDay.get(d);
       entry.sessionIds.add(convId);
 
+      let sessRec = entry.sessions.get(convId);
+      if (!sessRec) {
+        sessRec = { convId, title: dayBucket.title || convId.slice(0, 8), acc: createDailyAcc() };
+        entry.sessions.set(convId, sessRec);
+      } else if (dayBucket.title && sessRec.title === convId.slice(0, 8)) {
+        sessRec.title = dayBucket.title;
+      }
+
       for (const [model, m] of Object.entries(dayModels)) {
         mergeMetricInto(entry.totalAcc, m);
+        mergeMetricInto(sessRec.acc, m);
         if (!entry.models.has(model)) {
           entry.models.set(model, {
             acc: createDailyAcc(),
@@ -1037,6 +1061,26 @@ function buildDayCacheEntries(dateKeys, bucketResults, today) {
           const se = entry.slots2h.get(slotIdx);
           se.sessionIds.add(convId);
           mergeMetricInto(se.acc, sAcc);
+        }
+      }
+
+      if (dayModelSlots2h) {
+        for (const [model, slotObj] of Object.entries(dayModelSlots2h)) {
+          if (!entry.modelSlots2h.has(model)) {
+            entry.modelSlots2h.set(model, new Map());
+          }
+          const mSlotMap = entry.modelSlots2h.get(model);
+          for (const [slotStr, ms] of Object.entries(slotObj)) {
+            const slotIdx = Number(slotStr);
+            if (!mSlotMap.has(slotIdx)) {
+              mSlotMap.set(slotIdx, { stepCount: 0, cacheMissCount: 0, ttftSteps: 0, ttftSumMs: 0 });
+            }
+            const tSlot = mSlotMap.get(slotIdx);
+            tSlot.stepCount += ms.stepCount || 0;
+            tSlot.cacheMissCount += ms.cacheMissCount || 0;
+            tSlot.ttftSteps += ms.ttftSteps || 0;
+            tSlot.ttftSumMs += ms.ttftSumMs || 0;
+          }
         }
       }
     }
@@ -1088,7 +1132,9 @@ async function computeDailySummary(startDate, endDate) {
     const trendPlan = buildTrendBucketsSkeleton(dateList);
     const totalAcc = createDailyAcc();
     const sessionIdsForRange = new Set();
+    const sessionRangeMap = new Map();
     const modelMap = new Map();
+    const radarMap = new Map();
 
     for (const dateKey of dateList) {
       const dayEntry = dailyDayCache.get(dateKey);
@@ -1097,6 +1143,16 @@ async function computeDailySummary(startDate, endDate) {
       mergeMetricInto(totalAcc, dayEntry.totalAcc);
       for (const sid of dayEntry.sessionIds) {
         sessionIdsForRange.add(sid);
+      }
+      if (dayEntry.sessions) {
+        for (const [sid, sRec] of dayEntry.sessions.entries()) {
+          let targetS = sessionRangeMap.get(sid);
+          if (!targetS) {
+            targetS = { convId: sid, title: sRec.title, acc: createDailyAcc() };
+            sessionRangeMap.set(sid, targetS);
+          }
+          mergeMetricInto(targetS.acc, sRec.acc);
+        }
       }
       for (const [model, me] of dayEntry.models.entries()) {
         if (!modelMap.has(model)) {
@@ -1110,6 +1166,23 @@ async function computeDailySummary(startDate, endDate) {
         mergeMetricInto(targetMe.acc, me.acc);
         for (const sid of me.sessionIds) targetMe.sessionIds.add(sid);
         for (const lv of me.thinkingLevels) targetMe.thinkingLevels.add(lv);
+      }
+
+      if (dayEntry.modelSlots2h) {
+        for (const [model, slotMap] of dayEntry.modelSlots2h.entries()) {
+          if (!radarMap.has(model)) {
+            radarMap.set(model, Array.from({ length: 12 }, () => ({ stepCount: 0, cacheMissCount: 0, ttftSteps: 0, ttftSumMs: 0 })));
+          }
+          const arr = radarMap.get(model);
+          for (const [slotIdx, ms] of slotMap.entries()) {
+            const target = arr[slotIdx];
+            if (!target) continue;
+            target.stepCount += ms.stepCount || 0;
+            target.cacheMissCount += ms.cacheMissCount || 0;
+            target.ttftSteps += ms.ttftSteps || 0;
+            target.ttftSumMs += ms.ttftSumMs || 0;
+          }
+        }
       }
 
       if (trendPlan.mode === 'subday') {
@@ -1154,6 +1227,34 @@ async function computeDailySummary(startDate, endDate) {
       ...finalizeMetrics(b.acc, b.sessionIds.size),
     }));
 
+    const sessions = Array.from(sessionRangeMap.values())
+      .map((s) => ({
+        conversationId: s.convId,
+        title: s.title,
+        ...finalizeMetrics(s.acc, 1),
+      }))
+      .sort((a, b) => {
+        const costDiff = (b.costUsd ?? -1) - (a.costUsd ?? -1);
+        if (costDiff !== 0) return costDiff;
+        return b.totalTokens - a.totalTokens;
+      })
+      .slice(0, 15);
+
+    const congestionRadar = models.slice(0, 6).map((mItem) => {
+      const slots = radarMap.get(mItem.model) || [];
+      return {
+        model: mItem.model,
+        displayName: mItem.displayName,
+        slots: slots.map((s, idx) => ({
+          slot: idx,
+          label: `${String(idx * 2).padStart(2, '0')}h`,
+          stepCount: s.stepCount,
+          avgTtftMs: s.ttftSteps > 0 ? Math.round(s.ttftSumMs / s.ttftSteps) : null,
+          missRate: s.stepCount > 0 ? Math.round((s.cacheMissCount / s.stepCount) * 100) : 0,
+        })),
+      };
+    });
+
     const availableDates = cachedAvailableDates;
     const result = {
       date: endDate,
@@ -1164,6 +1265,8 @@ async function computeDailySummary(startDate, endDate) {
       earliestDate: availableDates.length > 0 ? availableDates[availableDates.length - 1] : today,
       summary: finalizeMetrics(totalAcc, sessionIdsForRange.size),
       models,
+      sessions,
+      congestionRadar,
       trendGranularity: trendPlan.granularity,
       trendBuckets,
     };
