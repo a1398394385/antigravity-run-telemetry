@@ -1343,19 +1343,6 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .ttl-copy-btn {
-      appearance: none;
-      border: 1px solid var(--rt-border);
-      background: var(--rt-bg);
-      color: var(--rt-text);
-      font-family: var(--rt-mono);
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 6px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .ttl-copy-btn:hover { background: var(--rt-surface-hover); }
 
     .kpi-sub {
       margin-top: 2px;
@@ -1708,8 +1695,6 @@
         mainPrefix: '[主]',
         ttlRemaining: '缓存剩余 {time} ({model} · {ttl}m)',
         ttlExpired: '缓存可能已过期 ({model} · {ttl}m)',
-        ttlCopyCompact: '复制 /compact',
-        ttlCopied: '已复制 ✓',
         ctxWindowTitle: '上下文窗口',
         ctxCalibrated: '已校准',
         ctxFullReport: '完整报告 ↗',
@@ -1824,8 +1809,6 @@
         mainPrefix: '[Main]',
         ttlRemaining: 'Cache TTL {time} ({model} · {ttl}m)',
         ttlExpired: 'Cache likely expired ({model} · {ttl}m)',
-        ttlCopyCompact: 'Copy /compact',
-        ttlCopied: 'Copied ✓',
         ctxWindowTitle: 'Context Window',
         ctxCalibrated: 'Calibrated',
         ctxFullReport: 'Full Report ↗',
@@ -3195,7 +3178,6 @@
                 <span class="ttl-dot"></span>
                 <span class="ttl-text" id="monitor-ttl-text"></span>
               </div>
-              <button type="button" class="ttl-copy-btn" id="btn-copy-compact">${escapeHtml(t('ttlCopyCompact'))}</button>
             </div>
             <div class="ttl-diag-row">
               <span class="ttl-saved">${savedUsdSum > 0 ? escapeHtml(t('savedSub', { val: fmtUsdInline(savedUsdSum) || '$0' })) : escapeHtml(t('avgSub', { val: `${m.cacheHitRate ?? 0}%` }))}</span>
@@ -3235,14 +3217,6 @@
         updateTtlBarDom();
         ttlTimerId = setInterval(updateTtlBarDom, 1000);
       }
-      document.getElementById('btn-copy-compact')?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const btn = e.currentTarget;
-        navigator.clipboard?.writeText('/compact').then(() => {
-          btn.textContent = t('ttlCopied');
-          setTimeout(() => { btn.textContent = t('ttlCopyCompact'); }, 1500);
-        }).catch(() => {});
-      });
       document.getElementById('btn-full-ctx')?.addEventListener('click', (e) => {
         e.stopPropagation();
         renderContextTab();
