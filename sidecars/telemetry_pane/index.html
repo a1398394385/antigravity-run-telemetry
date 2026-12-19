@@ -2939,6 +2939,7 @@
       const latestTpsHtml = latestTpsVal !== null && latestTpsVal !== undefined
         ? `${escapeHtml(String(latestTpsVal))}<span class="bento-unit">tok/s</span>`
         : '—';
+      const avgTpsPlain = m.effectiveTps !== null && m.effectiveTps !== undefined ? `${m.effectiveTps} t/s` : '—';
       const anchorModel = latestStep?.displayName || latestStep?.baseModel || latestStep?.model || 'Model';
       const speedModelLine = `${t('mainPrefix')} ${anchorModel}`;
 
@@ -3069,7 +3070,10 @@
         <div class="bento-grid">
           <div class="bento-card bento-speed">
             <div>
-              <div class="bento-head"><span>${escapeHtml(t('latestSpeed'))}</span></div>
+              <div class="bento-head">
+                <span>${escapeHtml(t('latestSpeed'))}</span>
+                <span class="bento-sub-right">${escapeHtml(t('avgSub', { val: avgTpsPlain }))}</span>
+              </div>
               <div class="bento-val-lg" style="color:var(--rt-c-out)">${latestTpsHtml}</div>
               <div class="bento-model-line" title="${escapeHtml(speedModelLine)}">${escapeHtml(speedModelLine)}</div>
             </div>
